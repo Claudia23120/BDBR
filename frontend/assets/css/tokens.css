@@ -1,0 +1,32 @@
+/* Design tokens: "Kit Comunicació BDBR 2027" */
+:root {
+  /* Crimson */
+  --color-crimson: #6d1412;
+  --color-crimson-accent: #8e1b17;
+  /* Ochre */
+  --color-ochre: #edd0a8;
+  --color-ochre-dark: #d9b47e;
+  /* Night (dark backgrounds) */
+  --color-night: #120807;
+  --color-night-soft: #1c0d0b;
+  /* Linen (light backgrounds) */
+  --color-linen: #f4e9d8;
+  --color-linen-dark: #eadbc4;
+  --color-card: #fbf4e8;
+  /* Ink (text) */
+  --color-ink: #2a1311;
+  /* Fire (accent / CTA) */
+  --color-fire: #e8822e;
+
+  --font-title: 'Cinzel', serif;
+  --font-body: 'EB Garamond', Georgia, serif;
+
+  --border: 1px solid var(--color-crimson-accent);
+  --tap-size: 44px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+  --content-max: 1120px;
+}

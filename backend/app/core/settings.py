@@ -1,0 +1,40 @@
+from functools import lru_cache
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Application settings, read from environment variables (see .env.example)."""
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    app_env: str = "dev"
+    frontend_url: str = "http://localhost:3000"
+    backend_url: str = "http://localhost:8000"
+    cors_origins: str = "http://localhost:3000"
+    app_timezone: str = "Europe/Madrid"
+
+    supabase_url: str = ""
+    supabase_service_role_key: str = ""
+    supabase_jwks_url: str = ""
+    supabase_jwt_audience: str = "authenticated"
+    database_url: str = ""
+
+    upload_max_size_mb: int = Field(default=25, ge=1)
+    upload_allowed_extensions: str = (
+        "pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,webp,gif,heic"
+    )
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def is_prod(self) -> bool:
+        return self.app_env == "prod"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

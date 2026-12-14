@@ -1,0 +1,21 @@
+# Production-like stack. Database and auth live in Supabase (cloud).
+services:
+  backend:
+    build:
+      context: ./backend
+      target: prod
+    env_file: .env
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      target: prod
+    env_file: .env
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped

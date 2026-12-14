@@ -1,0 +1,39 @@
+{
+  "app": {
+    "name": "Intranet BDBR",
+    "fullName": "Ball de Diables de Barcelona · Revenedors"
+  },
+  "common": {
+    "close": "Tanca",
+    "save": "Desa",
+    "cancel": "Cancel·la",
+    "loading": "Carregant…"
+  },
+  "design": {
+    "kicker": "Sistema de disseny",
+    "title": "Components base",
+    "lead": "Tokens i components reutilitzables de la intranet.",
+    "buttons": "Botons",
+    "statusTags": "Etiquetes d'estat",
+    "forms": "Formularis",
+    "progress": "Progrés",
+    "modal": "Modal",
+    "tabs": "Pestanyes",
+    "open": "Obre",
+    "primary": "Principal",
+    "fire": "Destacat",
+    "ghost": "Secundari",
+    "statusOpen": "Obert",
+    "statusPast": "Passat",
+    "statusCancelled": "Cancel·lat",
+    "fieldName": "Nom i cognoms",
+    "fieldHint": "Tal com apareixerà a la llista.",
+    "notifyToggle": "Avisar la colla per correu",
+    "progressLabel": "Has anat a 22 de 26 bolos",
+    "modalTitle": "Passa llista",
+    "modalBody": "Contingut del modal.",
+    "tabOne": "Propers",
+    "tabTwo": "Passats",
+    "tabThree": "Tots"
+  }
+}
