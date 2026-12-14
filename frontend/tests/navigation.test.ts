@@ -1,16 +1,29 @@
 import { describe, expect, it } from 'vitest'
 
-import { PUBLIC_ROUTES, navItemsFor } from '../utils/navigation'
+import { PUBLIC_ROUTES, isNavActive, navItemsFor } from '../utils/navigation'
 
 describe('navItemsFor', () => {
-  it('hides admin entries from normal users', () => {
-    const keys = navItemsFor('normal').map((i) => i.key)
-    expect(keys).not.toContain('users')
-    expect(navItemsFor(undefined).map((i) => i.key)).not.toContain('users')
+  it('lists the sections that exist, in order', () => {
+    expect(navItemsFor('normal').map((i) => i.key)).toEqual(['events', 'calendar', 'members', 'profile'])
   })
 
-  it('keeps the user management screen out of the menu', () => {
+  it('keeps admin-only screens out of the menu', () => {
     expect(navItemsFor('admin').map((i) => i.key)).not.toContain('users')
+  })
+})
+
+describe('isNavActive', () => {
+  const events = navItemsFor()[0]
+
+  it('highlights Bolos on detail, meeting and create pages', () => {
+    for (const path of ['/bolos', '/bolos/abc', '/reunions/abc', '/crea']) {
+      expect(isNavActive(events, path)).toBe(true)
+    }
+    expect(isNavActive(events, '/calendari')).toBe(false)
+  })
+
+  it('does not match on a shared string prefix', () => {
+    expect(isNavActive(events, '/bolosfoo')).toBe(false)
   })
 })
 

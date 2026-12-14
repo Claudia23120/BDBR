@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Plain text with a small diamond: deliberately NOT styled like a button.
-withDefaults(defineProps<{ tone?: 'default' | 'ok' | 'muted' | 'alert' }>(), { tone: 'default' })
+withDefaults(defineProps<{ tone?: 'default' | 'ok' | 'muted' | 'alert' | 'light' }>(), { tone: 'default' })
 </script>
 
 <template>
@@ -37,6 +37,9 @@ withDefaults(defineProps<{ tone?: 'default' | 'ok' | 'muted' | 'alert' }>(), { t
 }
 .tag--muted {
   color: var(--color-muted);
+}
+.tag--light {
+  color: var(--color-ochre);
 }
 .tag--alert {
   color: #a3410a;

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { t } = useI18n()
 const { me } = useAuth()
+const route = useRoute()
 
 const items = computed(() => navItemsFor(me.value?.role))
 // On desktop the profile lives in the user chip, not in the link list
@@ -18,7 +19,11 @@ const fullName = computed(() => `${me.value?.first_name ?? ''} ${me.value?.last_
         </NuxtLink>
         <ul class="nav__links">
           <li v-for="item in links" :key="item.key">
-            <NuxtLink class="nav__link" active-class="nav__link--on" :to="item.to">
+            <NuxtLink
+              class="nav__link"
+              :class="{ 'nav__link--on': isNavActive(item, route.path) }"
+              :to="item.to"
+            >
               {{ t(item.labelKey) }}
             </NuxtLink>
           </li>
@@ -43,22 +48,26 @@ const fullName = computed(() => `${me.value?.first_name ?? ''} ${me.value?.last_
         v-for="item in items"
         :key="item.key"
         class="tabbar__item"
-        active-class="tabbar__item--on"
+        :class="{ 'tabbar__item--on': isNavActive(item, route.path) }"
         :to="item.to"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <template v-if="item.key === 'members'">
+          <template v-if="item.key === 'events'">
+            <path d="M12 3c1 3 4 4.5 4 8a4 4 0 0 1-8 0c0-1.6.7-2.6 1.5-3.6C10 9 11 9.5 11.5 10 12.5 8 12 5.5 12 3z" />
+            <path d="M8 20h8" />
+          </template>
+          <template v-else-if="item.key === 'calendar'">
+            <rect x="4" y="5" width="16" height="15" />
+            <path d="M4 10h16M9 3v4M15 3v4" />
+          </template>
+          <template v-else-if="item.key === 'members'">
             <circle cx="9" cy="9" r="3" />
             <circle cx="17" cy="10" r="2.4" />
             <path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15.5 14.5c3 0 5.5 2 5.5 5.5" />
           </template>
-          <template v-else-if="item.key === 'profile'">
+          <template v-else>
             <circle cx="12" cy="8" r="4" />
             <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
-          </template>
-          <template v-else>
-            <path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6z" />
-            <path d="M9 12l2 2 4-4" />
           </template>
         </svg>
         {{ t(item.shortKey ?? item.labelKey) }}

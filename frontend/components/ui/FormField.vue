@@ -9,6 +9,7 @@ const props = defineProps<{
   error?: string
   required?: boolean
   disabled?: boolean
+  multiline?: boolean
 }>()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 const slots = useSlots()
@@ -23,7 +24,19 @@ const describedBy = () =>
   <div class="field">
     <label class="field__label" :for="id">{{ label }}</label>
     <span class="field__control">
+      <textarea
+        v-if="multiline"
+        :id="id"
+        class="field__input field__input--area"
+        :value="modelValue"
+        :placeholder="placeholder"
+        :required="required"
+        :disabled="disabled"
+        rows="4"
+        @input="emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)"
+      />
       <input
+        v-else
         :id="id"
         class="field__input"
         :class="{ 'field__input--append': slots.append }"
@@ -69,6 +82,11 @@ const describedBy = () =>
   background: var(--color-card);
   color: var(--color-ink);
   font-size: 18px;
+}
+.field__input--area {
+  min-height: 110px;
+  resize: vertical;
+  line-height: 1.45;
 }
 .field__input:disabled {
   background: var(--color-linen-dark);

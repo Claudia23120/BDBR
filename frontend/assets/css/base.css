@@ -140,3 +140,13 @@ textarea {
     margin-bottom: 10px;
   }
 }
+
+/* Map pin (Leaflet renders outside Vue's scoped styles) */
+.map-pin span {
+  display: block;
+  width: 22px;
+  height: 22px;
+  transform: rotate(45deg);
+  background: var(--color-crimson);
+  border: 2px solid var(--color-fire);
+}

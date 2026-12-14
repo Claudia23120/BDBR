@@ -1,0 +1,1 @@
+<template><EventDetailView /></template>
