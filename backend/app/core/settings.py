@@ -14,10 +14,10 @@ class Settings(BaseSettings):
 
     app_env: str = "dev"
     frontend_url: str = "http://localhost:3000"
-    backend_url: str = "http://localhost:8000"
     cors_origins: str = "http://localhost:3000"
 
-    supabase_url: str = ""
+    # Shared with the frontend, hence the NUXT_PUBLIC_ name
+    supabase_url: str = Field(default="", validation_alias="NUXT_PUBLIC_SUPABASE_URL")
     supabase_service_role_key: str = ""
     supabase_jwt_audience: str = "authenticated"
     database_url: str = ""
