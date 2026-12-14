@@ -10,6 +10,8 @@ interface Member {
 
 const { t } = useI18n()
 const api = useApi()
+const { isAdmin } = useAuth()
+const inviteOpen = ref(false)
 
 const q = ref('')
 const type = ref('all')
@@ -57,7 +59,12 @@ onMounted(load)
     <section class="sec">
       <div class="wrap">
         <div class="num">{{ t('members.list') }}</div>
-        <h2 class="title-section">{{ t('members.heading') }}</h2>
+        <div class="title-row">
+          <h2 class="title-section">{{ t('members.heading') }}</h2>
+          <BaseButton v-if="isAdmin" variant="fire" @click="inviteOpen = true">
+            {{ t('members.create') }}
+          </BaseButton>
+        </div>
 
         <div class="bar">
           <BaseTabs v-model="type" :items="tabs" :label="t('members.filter')" />
@@ -87,10 +94,22 @@ onMounted(load)
         </ul>
       </div>
     </section>
+    <InviteMemberModal :open="inviteOpen" @close="inviteOpen = false" @created="load" />
   </div>
 </template>
 
 <style scoped>
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 24px;
+}
+.title-row .title-section {
+  margin: 12px 0 0;
+}
 .bar {
   display: flex;
   flex-wrap: wrap;

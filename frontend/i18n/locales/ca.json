@@ -99,7 +99,8 @@
     "roleTitular": "Membre titular",
     "roleSupporter": "Amics de la colla",
     "sinceLabel": "Des de",
-    "mobileSubtitle": "{n} membres"
+    "mobileSubtitle": "{n} membres",
+    "create": "+ Nou membre"
   },
   "profile": {
     "details": "La meva fitxa",

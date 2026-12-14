@@ -18,8 +18,6 @@ const users = ref<AdminUser[]>([])
 const loading = ref(true)
 const failed = ref(false)
 const inviteOpen = ref(false)
-const inviteError = ref('')
-const invite = reactive({ email: '', first_name: '', last_name: '', member_type: 'titular' })
 
 const typeOptions = computed(() => [
   { value: 'titular', label: t('memberType.titular') },
@@ -45,18 +43,6 @@ async function update(user: AdminUser, body: Record<string, unknown>) {
     failed.value = false
   } catch {
     failed.value = true
-  }
-}
-
-async function sendInvite() {
-  inviteError.value = ''
-  try {
-    await api('/users', { method: 'POST', body: { ...invite } })
-    inviteOpen.value = false
-    Object.assign(invite, { email: '', first_name: '', last_name: '', member_type: 'titular' })
-    await load()
-  } catch (e: any) {
-    inviteError.value = e?.statusCode === 409 ? t('users.duplicate') : t('users.inviteError')
   }
 }
 
@@ -116,21 +102,7 @@ onMounted(load)
       </div>
     </section>
 
-    <BaseModal
-      :open="inviteOpen"
-      :title="t('users.invite')"
-      :close-label="t('common.close')"
-      @close="inviteOpen = false"
-    >
-      <form @submit.prevent="sendInvite">
-        <FormField id="inv-email" v-model="invite.email" type="email" :label="t('login.email')" required />
-        <FormField id="inv-first" v-model="invite.first_name" :label="t('profile.firstName')" required />
-        <FormField id="inv-last" v-model="invite.last_name" :label="t('profile.lastName')" required />
-        <BaseSelect id="inv-type" v-model="invite.member_type" :label="t('users.type')" :options="typeOptions" />
-        <p v-if="inviteError" role="alert">{{ inviteError }}</p>
-        <p class="send"><BaseButton type="submit" block>{{ t('users.sendInvite') }}</BaseButton></p>
-      </form>
-    </BaseModal>
+    <InviteMemberModal :open="inviteOpen" @close="inviteOpen = false" @created="load" />
   </div>
 </template>
 
@@ -168,8 +140,5 @@ onMounted(load)
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid var(--color-line);
-}
-.send {
-  margin-top: 16px;
 }
 </style>
