@@ -2,7 +2,10 @@ import uuid
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+
+from app.core import clock
+from app.services.dni import normalize_dni
 
 MemberType = Literal["titular", "supporter"]
 Role = Literal["normal", "admin"]
@@ -29,6 +32,8 @@ class MeOut(_Out):
     first_name: str
     last_name: str
     phone: str | None
+    dni: str | None
+    birth_date: date | None
     member_type: MemberType
     role: Role
     position: str | None
@@ -48,12 +53,29 @@ class MeUpdate(BaseModel):
     first_name: str | None = Field(default=None, min_length=1, max_length=100)
     last_name: str | None = Field(default=None, min_length=1, max_length=100)
     phone: str | None = Field(default=None, max_length=30)
+    dni: str | None = None
+    birth_date: date | None = None
     joined_at: date | None = None
     emergency_contact_name: str | None = Field(default=None, max_length=100)
     emergency_contact_phone: str | None = Field(default=None, max_length=30)
     notify_bolos: bool | None = None
     notify_meetings: bool | None = None
     notify_rehearsals: bool | None = None
+
+
+    @field_validator("dni")
+    @classmethod
+    def _valid_dni(cls, value: str | None) -> str | None:
+        if value is None or not value.strip():
+            return None
+        return normalize_dni(value)
+
+    @field_validator("birth_date")
+    @classmethod
+    def _plausible_birth_date(cls, value: date | None) -> date | None:
+        if value is not None and not (date(1900, 1, 1) <= value < clock.today()):
+            raise ValueError("Implausible birth date")
+        return value
 
 
 class AdminUserOut(MeOut):

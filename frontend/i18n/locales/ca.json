@@ -129,7 +129,11 @@
     "namePlaceholder": "[Nom i cognoms]",
     "emergency": "Contacte d'emergència",
     "save": "Desa els canvis",
-    "alerts": "Avisos"
+    "alerts": "Avisos",
+    "dni": "DNI / NIE",
+    "dniPlaceholder": "12345678Z",
+    "dniInvalid": "El DNI o NIE no és vàlid. Revisa el número i la lletra.",
+    "birthDate": "Data de naixement"
   },
   "users": {
     "invite": "Convida un membre",

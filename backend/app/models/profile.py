@@ -24,6 +24,8 @@ class Profile(Base):
     first_name: Mapped[str] = mapped_column(String, default="")
     last_name: Mapped[str] = mapped_column(String, default="")
     phone: Mapped[str | None] = mapped_column(String)
+    dni: Mapped[str | None] = mapped_column(String)
+    birth_date: Mapped[date | None] = mapped_column(Date)
     member_type: Mapped[str] = mapped_column(String, default="titular")
     role: Mapped[str] = mapped_column(String, default="normal")
     position: Mapped[str | None] = mapped_column(String)

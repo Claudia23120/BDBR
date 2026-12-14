@@ -6,6 +6,8 @@ export interface Me {
   first_name: string
   last_name: string
   phone: string | null
+  dni: string | null
+  birth_date: string | null
   member_type: 'titular' | 'supporter'
   role: 'normal' | 'admin'
   position: string | null

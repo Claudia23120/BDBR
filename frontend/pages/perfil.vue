@@ -9,11 +9,16 @@ const form = reactive({
   first_name: me.value?.first_name ?? '',
   last_name: me.value?.last_name ?? '',
   phone: me.value?.phone ?? '',
+  dni: me.value?.dni ?? '',
+  birth_date: me.value?.birth_date ?? '',
   joined_at: me.value?.joined_at ?? '',
   emergency_contact_name: me.value?.emergency_contact_name ?? '',
   emergency_contact_phone: me.value?.emergency_contact_phone ?? '',
 })
 const status = ref<'idle' | 'saved' | 'error'>('idle')
+const dniError = computed(() =>
+  form.dni.trim() && !isValidDni(form.dni) ? t('profile.dniInvalid') : undefined,
+)
 
 const fullName = computed(() => `${me.value?.first_name ?? ''} ${me.value?.last_name ?? ''}`.trim())
 const sinceYear = computed(() => me.value?.joined_at?.slice(0, 4))
@@ -27,15 +32,19 @@ async function patch(body: Record<string, unknown>) {
   }
 }
 
-const save = () =>
-  patch({
+const save = () => {
+  if (dniError.value) return
+  return patch({
     ...form,
     // Empty optional fields are stored as null
     phone: form.phone || null,
+    dni: form.dni.trim() ? cleanDni(form.dni) : null,
+    birth_date: form.birth_date || null,
     joined_at: form.joined_at || null,
     emergency_contact_name: form.emergency_contact_name || null,
     emergency_contact_phone: form.emergency_contact_phone || null,
   })
+}
 
 const notifications = [
   { key: 'notify_bolos', label: 'profile.notifyBolos' },
@@ -77,6 +86,14 @@ async function logout() {
               <div class="grid2">
                 <FormField id="first_name" v-model="form.first_name" :label="t('profile.firstName')" required />
                 <FormField id="last_name" v-model="form.last_name" :label="t('profile.lastName')" required />
+                <FormField
+                  id="dni"
+                  v-model="form.dni"
+                  :label="t('profile.dni')"
+                  :placeholder="t('profile.dniPlaceholder')"
+                  :error="dniError"
+                />
+                <FormField id="birth_date" v-model="form.birth_date" type="date" :label="t('profile.birthDate')" />
                 <FormField
                   id="phone"
                   v-model="form.phone"

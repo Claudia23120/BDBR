@@ -5,6 +5,8 @@ from tests.helpers import add_profile, headers
 PRIVATE_FIELDS = {
     "email",
     "phone",
+    "dni",
+    "birth_date",
     "emergency_contact_name",
     "emergency_contact_phone",
     "role",

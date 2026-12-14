@@ -5,6 +5,8 @@ export interface AdminUser {
   first_name: string
   last_name: string
   phone: string | null
+  dni: string | null
+  birth_date: string | null
   member_type: 'titular' | 'supporter'
   role: 'normal' | 'admin'
   position: string | null
@@ -54,6 +56,14 @@ watch(
       <dl class="info">
         <dt>{{ t('profile.email') }}</dt>
         <dd>{{ user.email }}</dd>
+        <template v-if="user.dni">
+          <dt>{{ t('profile.dni') }}</dt>
+          <dd>{{ user.dni }}</dd>
+        </template>
+        <template v-if="user.birth_date">
+          <dt>{{ t('profile.birthDate') }}</dt>
+          <dd>{{ dayAndMonth(user.birth_date) }} {{ user.birth_date.slice(0, 4) }}</dd>
+        </template>
         <template v-if="user.phone">
           <dt>{{ t('profile.phone') }}</dt>
           <dd>{{ user.phone }}</dd>
