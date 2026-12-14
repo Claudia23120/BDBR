@@ -3,7 +3,9 @@
     "name": "Intranet BDBR",
     "fullName": "Ball de Diables de Barcelona · Revenedors",
     "tagline": "Intranet de la colla",
-    "footerNote": "Espai intern de la colla. Només per a membres."
+    "footerNote": "Espai intern de la colla. Només per a membres.",
+    "brandTop": "Ball de Diables de Barcelona",
+    "brandName": "Revenedors"
   },
   "common": {
     "close": "Tanca",

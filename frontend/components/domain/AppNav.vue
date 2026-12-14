@@ -13,9 +13,12 @@ const fullName = computed(() => `${me.value?.first_name ?? ''} ${me.value?.last_
   <div>
     <nav class="nav" :aria-label="t('nav.label')">
       <div class="nav__in">
-        <NuxtLink class="nav__brand" to="/">
-          <img src="/img/logo-ocre.png" alt="" width="40" height="40" />
-          <span>BDBR</span>
+        <NuxtLink class="nav__brand" to="/" :aria-label="t('app.fullName')">
+          <img src="/img/logo-mark-ocre.png" alt="" height="44" />
+          <span class="nav__wordmark">
+            <span class="nav__top">{{ t('app.brandTop') }}</span>
+            <span class="nav__name">{{ t('app.brandName') }}</span>
+          </span>
         </NuxtLink>
         <ul class="nav__links">
           <li v-for="item in links" :key="item.key">
@@ -97,19 +100,30 @@ const fullName = computed(() => `${me.value?.first_name ?? ''} ${me.value?.last_
 .nav__brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   text-decoration: none;
-  font-family: var(--font-title);
-  font-size: 15px;
-  letter-spacing: 0.14em;
+  color: var(--color-ochre);
 }
-.nav__brand small {
-  display: block;
-  font-family: var(--font-body);
-  font-size: 13px;
-  letter-spacing: 0.04em;
+.nav__brand img {
+  width: auto;
+  height: 44px;
+}
+.nav__wordmark {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1;
+  font-family: var(--font-title);
+  text-transform: uppercase;
+}
+.nav__top {
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
   color: var(--color-ochre-dark);
-  margin-top: 1px;
+}
+.nav__name {
+  font-size: 19px;
+  letter-spacing: 0.2em;
 }
 .nav__links {
   display: flex;
