@@ -22,10 +22,31 @@ class Settings(BaseSettings):
     supabase_jwt_audience: str = "authenticated"
     database_url: str = ""
 
+    r2_endpoint: str = ""
+    r2_access_key_id: str = ""
+    r2_secret_access_key: str = ""
+    r2_bucket: str = ""
+    r2_presign_expires_seconds: int = Field(default=300, ge=30, le=3600)
+
     upload_max_size_mb: int = Field(default=25, ge=1)
     upload_allowed_extensions: str = (
         "pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,webp,gif,heic"
     )
+
+    @property
+    def upload_max_bytes(self) -> int:
+        return self.upload_max_size_mb * 1024 * 1024
+
+    @property
+    def upload_extensions(self) -> list[str]:
+        raw = self.upload_allowed_extensions.split(",")
+        return [e.strip().lower().lstrip(".") for e in raw if e.strip()]
+
+    @property
+    def storage_configured(self) -> bool:
+        return all(
+            (self.r2_endpoint, self.r2_access_key_id, self.r2_secret_access_key, self.r2_bucket)
+        ) and "<" not in self.r2_endpoint
 
     @property
     def jwks_url(self) -> str:

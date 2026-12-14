@@ -1,5 +1,5 @@
 import uuid
-from datetime import date, time
+from datetime import date, datetime, time
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -27,6 +27,15 @@ class ScheduleItem(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class FileOut(BaseModel):
+    id: uuid.UUID
+    filename: str
+    size_bytes: int
+    content_type: str
+    uploaded_by_name: str | None
+    created_at: datetime
+
+
 class EventSummary(BaseModel):
     id: uuid.UUID
     kind: EventKind
@@ -50,6 +59,7 @@ class EventDetail(EventSummary):
     responsibles: list[PersonOut]
     schedule: list[ScheduleItem]
     attendees: list[AttendeeOut]
+    files: list[FileOut]
 
 
 class _EventFields(BaseModel):
@@ -97,3 +107,27 @@ class EventUpdate(BaseModel):
     status: EventStatus | None = None
     responsible_ids: list[uuid.UUID] | None = Field(default=None, max_length=30)
     schedule: list[ScheduleItem] | None = Field(default=None, max_length=40)
+
+
+class FilePresignRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    filename: str = Field(min_length=1, max_length=255)
+    content_type: str = Field(min_length=1, max_length=100)
+    size: int = Field(gt=0)
+
+
+class FilePresignOut(BaseModel):
+    file_id: uuid.UUID
+    upload_url: str
+    # Headers the browser must send with the PUT
+    headers: dict[str, str]
+
+
+class FileDownloadOut(BaseModel):
+    url: str
+
+
+class FileRulesOut(BaseModel):
+    max_size_mb: int
+    extensions: list[str]

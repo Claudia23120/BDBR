@@ -11,8 +11,9 @@ from app.core import auth, clock
 from app.db import Base, get_db
 from app.main import app
 from app.models import Profile
+from app.services.storage import get_optional_storage, get_storage
 from app.services.supabase_admin import get_supabase_admin
-from tests.helpers import SIGNING_KEY, FakeSupabaseAdmin, add_profile
+from tests.helpers import SIGNING_KEY, FakeStorage, FakeSupabaseAdmin, add_profile
 
 
 @pytest.fixture
@@ -31,13 +32,20 @@ def fake_auth() -> FakeSupabaseAdmin:
 
 
 @pytest.fixture
-def client(db, fake_auth, monkeypatch) -> TestClient:
+def storage() -> FakeStorage:
+    return FakeStorage()
+
+
+@pytest.fixture
+def client(db, fake_auth, storage, monkeypatch) -> TestClient:
     fake_jwks = SimpleNamespace(
         get_signing_key_from_jwt=lambda _token: SimpleNamespace(key=SIGNING_KEY.public_key())
     )
     monkeypatch.setattr(auth, "_jwks_client", lambda: fake_jwks)
     app.dependency_overrides[get_db] = lambda: db
     app.dependency_overrides[get_supabase_admin] = lambda: fake_auth
+    app.dependency_overrides[get_storage] = lambda: storage
+    app.dependency_overrides[get_optional_storage] = lambda: storage
     yield TestClient(app)
     app.dependency_overrides.clear()
 

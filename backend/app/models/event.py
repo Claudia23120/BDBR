@@ -2,6 +2,7 @@ import uuid
 from datetime import date, datetime, time
 
 from sqlalchemy import (
+    BigInteger,
     CheckConstraint,
     Date,
     DateTime,
@@ -54,6 +55,11 @@ class Event(Base):
     responsibles: Mapped[list["EventResponsible"]] = relationship(
         cascade="all, delete-orphan", back_populates="event"
     )
+    files: Mapped[list["EventFile"]] = relationship(
+        cascade="all, delete-orphan",
+        order_by="EventFile.created_at.desc()",
+        back_populates="event",
+    )
     schedule: Mapped[list["EventScheduleItem"]] = relationship(
         cascade="all, delete-orphan",
         order_by="EventScheduleItem.position",
@@ -102,3 +108,26 @@ class EventScheduleItem(Base):
     text: Mapped[str] = mapped_column(String)
 
     event: Mapped[Event] = relationship(back_populates="schedule")
+
+
+class EventFile(Base):
+    """A document attached to an event. Bytes live in R2; this row is the metadata."""
+
+    __tablename__ = "event_files"
+    __table_args__ = (
+        CheckConstraint("status in ('pending','ready')", name="ck_event_files_status"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    event_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("events.id", ondelete="CASCADE"))
+    filename: Mapped[str] = mapped_column(String)
+    storage_key: Mapped[str] = mapped_column(String, unique=True)
+    content_type: Mapped[str] = mapped_column(String)
+    size_bytes: Mapped[int] = mapped_column(BigInteger)
+    # "pending" until the browser has uploaded and the backend has verified the object
+    status: Mapped[str] = mapped_column(String, default="pending", server_default="pending")
+    uploaded_by: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("profiles.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    event: Mapped[Event] = relationship(back_populates="files")
+    uploader: Mapped["Profile | None"] = relationship()  # noqa: F821

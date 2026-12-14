@@ -1,3 +1,4 @@
+import logging
 import uuid
 from datetime import date
 from typing import Annotated, Literal
@@ -17,11 +18,14 @@ from app.schemas.events import (
     EventKind,
     EventSummary,
     EventUpdate,
+    FileOut,
     PersonOut,
     ScheduleItem,
 )
 from app.services.ics import build_calendar
+from app.services.storage import Storage, get_optional_storage
 
+logger = logging.getLogger(__name__)
 router = APIRouter(tags=["events"])
 Db = Annotated[Session, Depends(get_db)]
 
@@ -94,6 +98,18 @@ def _detail(db: Session, event: Event, me_id: uuid.UUID) -> EventDetail:
         responsibles=[PersonOut.model_validate(r.user) for r in event.responsibles],
         schedule=[ScheduleItem.model_validate(item) for item in event.schedule],
         attendees=[AttendeeOut.model_validate(p) for p in attendees],
+        files=[
+            FileOut(
+                id=f.id,
+                filename=f.filename,
+                size_bytes=f.size_bytes,
+                content_type=f.content_type,
+                uploaded_by_name=f.uploader.full_name if f.uploader else None,
+                created_at=f.created_at,
+            )
+            for f in event.files
+            if f.status == "ready"
+        ],
     )
 
 
@@ -262,9 +278,22 @@ def update_event(event_id: uuid.UUID, body: EventUpdate, admin: AdminUser, db: D
 
 
 @router.delete("/events/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_event(event_id: uuid.UUID, _admin: AdminUser, db: Db):
-    db.delete(_get_event(db, event_id))
+def delete_event(
+    event_id: uuid.UUID,
+    _admin: AdminUser,
+    db: Db,
+    storage: Annotated[Storage | None, Depends(get_optional_storage)],
+):
+    event = _get_event(db, event_id)
+    keys = [f.storage_key for f in event.files]
+    db.delete(event)
     db.commit()
+    # Best effort: the rows are gone, so a failure here only leaves orphan objects.
+    for key in keys if storage else []:
+        try:
+            storage.delete(key)
+        except Exception:
+            logger.warning("Could not delete %s from storage", key)
 
 
 # --- attendance ------------------------------------------------------------------------------

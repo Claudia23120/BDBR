@@ -66,3 +66,38 @@ def add_event(db: Session, title: str = "Bolo", **kwargs):
     db.add(event)
     db.commit()
     return event
+
+
+class FakeStorage:
+    """In-memory stand-in for R2: records what the API asks of it."""
+
+    def __init__(self) -> None:
+        self.objects: dict[str, tuple[bytes, str]] = {}  # key -> (content, content type)
+        self.deleted: list[str] = []
+        self.presigned: list[dict] = []
+
+    def put(self, key: str, content: bytes, content_type: str, size: int | None = None) -> None:
+        self.objects[key] = (content, content_type)
+        self._sizes = getattr(self, "_sizes", {})
+        self._sizes[key] = size if size is not None else len(content)
+
+    def presign_put(self, key: str, content_type: str, size: int) -> str:
+        self.presigned.append({"key": key, "content_type": content_type, "size": size})
+        return f"https://r2.test/{key}?signed=put"
+
+    def presign_get(self, key: str, filename: str) -> str:
+        return f"https://r2.test/{key}?signed=get&name={filename}"
+
+    def stat(self, key: str):
+        from app.services.storage import StoredObject
+
+        if key not in self.objects:
+            return None
+        return StoredObject(self._sizes[key], self.objects[key][1])
+
+    def read_head(self, key: str) -> bytes:
+        return self.objects[key][0][:16]
+
+    def delete(self, key: str) -> None:
+        self.deleted.append(key)
+        self.objects.pop(key, None)
