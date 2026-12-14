@@ -34,6 +34,7 @@ class MeOut(_Out):
     phone: str | None
     dni: str | None
     birth_date: date | None
+    show_birthday: bool
     member_type: MemberType
     role: Role
     position: str | None
@@ -55,6 +56,7 @@ class MeUpdate(BaseModel):
     phone: str | None = Field(default=None, max_length=30)
     dni: str | None = None
     birth_date: date | None = None
+    show_birthday: bool | None = None
     joined_at: date | None = None
     emergency_contact_name: str | None = Field(default=None, max_length=100)
     emergency_contact_phone: str | None = Field(default=None, max_length=30)

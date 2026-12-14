@@ -10,7 +10,14 @@ from app.schemas.users import MeOut, MeUpdate
 router = APIRouter(prefix="/me", tags=["me"])
 
 # Columns that cannot be null: an explicit null from the client is ignored.
-_NOT_NULLABLE = {"first_name", "last_name", "notify_bolos", "notify_meetings", "notify_rehearsals"}
+_NOT_NULLABLE = {
+    "first_name",
+    "last_name",
+    "show_birthday",
+    "notify_bolos",
+    "notify_meetings",
+    "notify_rehearsals",
+}
 
 
 @router.get("", response_model=MeOut)

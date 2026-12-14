@@ -116,6 +116,12 @@ async function logout() {
                   :label="t('profile.joinedAt')"
                 />
               </div>
+              <BaseToggle
+                :model-value="me.show_birthday"
+                :label="t('profile.showBirthday')"
+                @update:model-value="patch({ show_birthday: $event })"
+              />
+              <p class="note-italic hint">{{ t('profile.showBirthdayHint') }}</p>
               <h4 class="sub-title">{{ t('profile.emergency') }}</h4>
               <div class="grid2">
                 <FormField
@@ -192,6 +198,9 @@ async function logout() {
 .since {
   font-style: italic;
   color: var(--color-ink-soft);
+}
+.hint {
+  font-size: 15px;
 }
 .grid2 {
   display: grid;

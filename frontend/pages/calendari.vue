@@ -9,7 +9,15 @@ const download = useDownload()
 const now = new Date()
 const year = ref(now.getFullYear())
 const month = ref(now.getMonth())
+interface Birthday {
+  id: string
+  first_name: string
+  last_name: string
+  date: string
+}
+
 const events = ref<EventSummary[]>([])
+const birthdays = ref<Birthday[]>([])
 const failed = ref(false)
 
 const today = todayIso()
@@ -21,9 +29,11 @@ const capitalizeFirst = (text: string) => text.charAt(0).toUpperCase() + text.sl
 async function load() {
   failed.value = false
   try {
-    events.value = await api<EventSummary[]>('/events', {
-      query: { date_from: range.value.from, date_to: range.value.to },
-    })
+    const query = { date_from: range.value.from, date_to: range.value.to }
+    ;[events.value, birthdays.value] = await Promise.all([
+      api<EventSummary[]>('/events', { query }),
+      api<Birthday[]>('/birthdays', { query }),
+    ])
   } catch {
     failed.value = true
   }
@@ -44,12 +54,44 @@ const byDay = computed(() => {
   }
   return map
 })
+const birthdaysByDay = computed(() => {
+  const map = new Map<string, Birthday[]>()
+  for (const b of birthdays.value) map.set(b.date, [...(map.get(b.date) ?? []), b])
+  return map
+})
 const evs = (iso: string) => byDay.value.get(iso) ?? []
+const bdays = (iso: string) => birthdaysByDay.value.get(iso) ?? []
+const birthdayChip = (b: Birthday) => shortName(b.first_name, b.last_name)
+
+// Events and birthdays in one date-ordered list for the sidebar agenda
+const agenda = computed(() =>
+  [
+    ...events.value.map((e) => ({
+      key: e.id,
+      date: e.event_date,
+      title: e.title,
+      detail: detail(e),
+      to: eventPath(e),
+    })),
+    ...birthdays.value.map((b) => ({
+      key: `b-${b.id}`,
+      date: b.date,
+      title: t('calendar.birthdayOf', { name: deName(`${b.first_name} ${b.last_name}`) }),
+      detail: t('calendar.birthday'),
+      to: '',
+    })),
+  ].sort((a, b) => a.date.localeCompare(b.date)),
+)
 const chipLabel = (e: EventSummary) => `${hhmm(e.start_time)} ${e.title}`.trim()
 const detail = (e: EventSummary) =>
   `${t(e.kind === 'bolo' ? 'events.bolo' : 'events.meeting')} · ${timeRange(e.start_time, e.end_time) || t('events.timeTbc')}`
 
-const exportMonth = () => download('/calendar.ics', { date_from: range.value.from, date_to: range.value.to })
+const exportMonth = () =>
+  download('/calendar.ics', {
+    date_from: range.value.from,
+    date_to: range.value.to,
+    birthdays: 'true',
+  })
 </script>
 
 <template>
@@ -97,8 +139,12 @@ const exportMonth = () => download('/calendar.ics', { date_from: range.value.fro
                     >
                       {{ chipLabel(e) }}
                     </NuxtLink>
+                    <span v-for="b in bdays(cell.iso)" :key="b.id" class="ev ev--birthday">
+                      {{ birthdayChip(b) }}
+                    </span>
                     <span class="dots" aria-hidden="true">
                       <i v-for="e in evs(cell.iso)" :key="e.id" class="dt" :class="e.kind === 'bolo' ? 'dt--bolo' : 'dt--meeting'" />
+                      <i v-for="b in bdays(cell.iso)" :key="b.id" class="dt dt--birthday" />
                     </span>
                   </template>
                 </div>
@@ -109,6 +155,7 @@ const exportMonth = () => download('/calendar.ics', { date_from: range.value.fro
           <div class="legend">
             <span><i class="sw sw--bolo" />{{ t('events.bolo') }}</span>
             <span><i class="sw sw--meeting" />{{ t('events.meeting') }}</span>
+            <span><i class="sw sw--birthday" />{{ t('calendar.birthday') }}</span>
           </div>
         </div>
 
@@ -116,13 +163,14 @@ const exportMonth = () => download('/calendar.ics', { date_from: range.value.fro
           <BaseCard>
             <div class="num">{{ t('calendar.thisMonth') }}</div>
             <h3 class="title-s">{{ t('calendar.agenda') }}</h3>
-            <p v-if="!events.length" class="note">{{ t('calendar.empty') }}</p>
+            <p v-if="!agenda.length" class="note">{{ t('calendar.empty') }}</p>
             <ul class="agenda">
-              <li v-for="e in events" :key="e.id">
-                <span class="d"><b>{{ parseIso(e.event_date).day }}</b><span>{{ weekdayShort(e.event_date) }}</span></span>
+              <li v-for="item in agenda" :key="item.key">
+                <span class="d"><b>{{ parseIso(item.date).day }}</b><span>{{ weekdayShort(item.date) }}</span></span>
                 <span>
-                  <NuxtLink :to="eventPath(e)">{{ e.title }}</NuxtLink>
-                  <small>{{ detail(e) }}</small>
+                  <NuxtLink v-if="item.to" :to="item.to">{{ item.title }}</NuxtLink>
+                  <strong v-else>{{ item.title }}</strong>
+                  <small>{{ item.detail }}</small>
                 </span>
               </li>
             </ul>
@@ -253,6 +301,11 @@ const exportMonth = () => download('/calendar.ics', { date_from: range.value.fro
   border-color: var(--color-ochre-dark);
   border-left-style: dashed;
 }
+.ev--birthday {
+  background: var(--color-ochre);
+  color: var(--color-ink);
+  border-color: var(--color-fire);
+}
 .dots {
   display: none;
 }
@@ -277,6 +330,10 @@ const exportMonth = () => download('/calendar.ics', { date_from: range.value.fro
 }
 .sw--bolo {
   background: var(--color-crimson);
+  border-color: var(--color-fire);
+}
+.sw--birthday {
+  background: var(--color-ochre);
   border-color: var(--color-fire);
 }
 .sw--meeting {
@@ -312,7 +369,8 @@ const exportMonth = () => download('/calendar.ics', { date_from: range.value.fro
   text-transform: uppercase;
   color: var(--color-crimson-accent);
 }
-.agenda a {
+.agenda a,
+.agenda strong {
   font-weight: 600;
   text-decoration: none;
 }
@@ -398,6 +456,12 @@ const exportMonth = () => download('/calendar.ics', { date_from: range.value.fro
   }
   .dt--meeting {
     background: var(--color-linen);
+  }
+  .dt--birthday {
+    background: var(--color-ochre);
+    border-color: var(--color-fire);
+    border-radius: 50%;
+    transform: none;
   }
   .all {
     display: none;

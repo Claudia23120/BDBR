@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.api.birthdays import visible_birthdays
 from app.core import clock
 from app.core.auth import AdminUser, CurrentUser
 from app.db import get_db
@@ -203,9 +204,14 @@ def calendar_ics(
     date_from: date | None = None,
     date_to: date | None = None,
     kind: EventKind | None = None,
+    birthdays: bool = False,
 ):
     events = _query(db, kind=kind, when="all", date_from=date_from, date_to=date_to)
-    return _ics_response(build_calendar(events), "bdbr-calendar.ics")
+    # Birthdays only make sense for a bounded range (the month the calendar shows)
+    extra = (
+        visible_birthdays(db, date_from, date_to) if birthdays and date_from and date_to else []
+    )
+    return _ics_response(build_calendar(events, extra), "bdbr-calendar.ics")
 
 
 def _ics_response(body: str, filename: str) -> Response:

@@ -70,7 +70,19 @@ def _event_lines(event: Event) -> list[str]:
     return lines
 
 
-def build_calendar(events: Iterable[Event]) -> str:
+def _birthday_lines(profile, day: date) -> list[str]:
+    return [
+        "BEGIN:VEVENT",
+        f"UID:birthday-{profile.id}-{day.year}@bdbr",
+        f"DTSTAMP:{datetime.now(UTC):%Y%m%dT%H%M%SZ}",
+        f"DTSTART;VALUE=DATE:{day:%Y%m%d}",
+        f"DTEND;VALUE=DATE:{day + timedelta(days=1):%Y%m%d}",
+        f"SUMMARY:{_escape(f'Aniversari de {profile.first_name} {profile.last_name}')}",
+        "END:VEVENT",
+    ]
+
+
+def build_calendar(events: Iterable[Event], birthdays: Iterable[tuple] = ()) -> str:
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
@@ -80,5 +92,7 @@ def build_calendar(events: Iterable[Event]) -> str:
     ]
     for event in events:
         lines += _event_lines(event)
+    for profile, day in birthdays:
+        lines += _birthday_lines(profile, day)
     lines.append("END:VCALENDAR")
     return "\r\n".join(part for line in lines for part in _fold(line)) + "\r\n"

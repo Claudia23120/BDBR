@@ -133,7 +133,9 @@
     "dni": "DNI / NIE",
     "dniPlaceholder": "12345678Z",
     "dniInvalid": "El DNI o NIE no és vàlid. Revisa el número i la lletra.",
-    "birthDate": "Data de naixement"
+    "birthDate": "Data de naixement",
+    "showBirthday": "Mostra el meu aniversari al calendari de la colla",
+    "showBirthdayHint": "Només es veu el dia i el mes, mai l'any ni l'edat."
   },
   "users": {
     "invite": "Convida un membre",
@@ -286,9 +288,11 @@
     "next": "Mes següent",
     "thisMonth": "Aquest mes",
     "agenda": "Agenda",
-    "empty": "Cap bolo ni reunió aquest mes.",
+    "empty": "Cap activitat ni aniversari aquest mes.",
     "addMonth": "Afegeix el mes al calendari del telèfon",
-    "seeAll": "Veure tots els bolos"
+    "seeAll": "Veure tots els bolos",
+    "birthday": "Aniversari",
+    "birthdayOf": "Aniversari {name}"
   },
   "files": {
     "label": "Documents",

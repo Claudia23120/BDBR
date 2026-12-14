@@ -26,6 +26,8 @@ class Profile(Base):
     phone: Mapped[str | None] = mapped_column(String)
     dni: Mapped[str | None] = mapped_column(String)
     birth_date: Mapped[date | None] = mapped_column(Date)
+    # Whether the day and month show up in the colla's calendar (the year never does)
+    show_birthday: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     member_type: Mapped[str] = mapped_column(String, default="titular")
     role: Mapped[str] = mapped_column(String, default="normal")
     position: Mapped[str | None] = mapped_column(String)

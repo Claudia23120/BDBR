@@ -8,6 +8,7 @@ export interface Me {
   phone: string | null
   dni: string | null
   birth_date: string | null
+  show_birthday: boolean
   member_type: 'titular' | 'supporter'
   role: 'normal' | 'admin'
   position: string | null
