@@ -23,15 +23,18 @@ const roleText = computed(
     </div>
     <StatusTag class="m__type">{{ t(`memberType.${type}`) }}</StatusTag>
     <StatusTag v-if="inactive" tone="muted">{{ t('users.inactive') }}</StatusTag>
-    <div v-if="joinedAt" class="m__foot">
-      <span>{{ t('members.sinceLabel') }} <b>{{ joinedAt.slice(0, 4) }}</b></span>
+    <div v-if="joinedAt || $slots.actions" class="m__bottom">
+      <div v-if="joinedAt" class="m__foot">
+        <span>{{ t('members.sinceLabel') }} <b>{{ joinedAt.slice(0, 4) }}</b></span>
+      </div>
+      <div v-if="$slots.actions" class="m__actions"><slot name="actions" /></div>
     </div>
-    <div v-if="$slots.actions" class="m__actions"><slot name="actions" /></div>
   </article>
 </template>
 
 <style scoped>
 .m {
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -57,15 +60,19 @@ const roleText = computed(
   color: var(--color-ink-soft);
 }
 .m__foot {
-  width: 100%;
-  margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--color-line);
   font-size: 15.5px;
   color: var(--color-muted);
 }
+.m__bottom {
+  /* Pinned to the bottom so cards in a row line up whatever they contain */
+  width: 100%;
+  margin-top: auto;
+  padding-top: 6px;
+}
 .m__actions {
-  margin-top: 8px;
+  margin-top: 12px;
 }
 .m__foot b {
   font-family: var(--font-title);
@@ -89,8 +96,12 @@ const roleText = computed(
   .m__avatar-sm {
     display: block;
   }
-  .m__actions {
+  .m__bottom {
     flex-basis: 100%;
+    margin-top: 0;
+    padding-top: 0;
+  }
+  .m__actions {
     margin-top: 0;
   }
   .m__text {

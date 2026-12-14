@@ -171,6 +171,13 @@ onMounted(load)
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
+.grid > li {
+  display: flex;
+}
+.grid > li > :deep(*) {
+  flex: 1;
+  min-width: 0;
+}
 .empty {
   padding: 40px;
   text-align: center;
