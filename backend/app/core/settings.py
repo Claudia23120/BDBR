@@ -3,6 +3,9 @@ from functools import lru_cache
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# The colla is in Barcelona: used for reminders and "current year" calculations.
+APP_TIMEZONE = "Europe/Madrid"
+
 
 class Settings(BaseSettings):
     """Application settings, read from environment variables (see .env.example)."""
@@ -13,7 +16,6 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:3000"
     backend_url: str = "http://localhost:8000"
     cors_origins: str = "http://localhost:3000"
-    app_timezone: str = "Europe/Madrid"
 
     supabase_url: str = ""
     supabase_service_role_key: str = ""
