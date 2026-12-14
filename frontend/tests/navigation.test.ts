@@ -9,8 +9,8 @@ describe('navItemsFor', () => {
     expect(navItemsFor(undefined).map((i) => i.key)).not.toContain('users')
   })
 
-  it('shows user management to admins', () => {
-    expect(navItemsFor('admin').map((i) => i.key)).toContain('users')
+  it('keeps the user management screen out of the menu', () => {
+    expect(navItemsFor('admin').map((i) => i.key)).not.toContain('users')
   })
 })
 
