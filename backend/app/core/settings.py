@@ -19,7 +19,6 @@ class Settings(BaseSettings):
 
     supabase_url: str = ""
     supabase_service_role_key: str = ""
-    supabase_jwks_url: str = ""
     supabase_jwt_audience: str = "authenticated"
     database_url: str = ""
 
