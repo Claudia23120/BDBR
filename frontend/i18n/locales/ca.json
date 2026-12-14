@@ -7,7 +7,8 @@
     "close": "Tanca",
     "save": "Desa",
     "cancel": "Cancel·la",
-    "loading": "Carregant…"
+    "loading": "Carregant…",
+    "error": "Alguna cosa ha anat malament. Torna-ho a provar."
   },
   "design": {
     "kicker": "Sistema de disseny",
@@ -35,5 +36,83 @@
     "tabOne": "Propers",
     "tabTwo": "Passats",
     "tabThree": "Tots"
+  },
+  "nav": {
+    "label": "Navegació principal",
+    "members": "Membres",
+    "profile": "Perfil",
+    "users": "Usuaris"
+  },
+  "memberType": {
+    "titular": "Titular",
+    "supporter": "Supporter"
+  },
+  "login": {
+    "title": "Entra",
+    "email": "Correu electrònic",
+    "password": "Contrasenya",
+    "showPassword": "Mostra la contrasenya",
+    "submit": "Entra",
+    "forgot": "Has oblidat la contrasenya?",
+    "error": "Correu o contrasenya incorrectes."
+  },
+  "recover": {
+    "title": "Recupera la contrasenya",
+    "lead": "Escriu el teu correu i t'enviarem un enllaç per restablir-la.",
+    "submit": "Envia l'enllaç",
+    "sent": "Si el correu existeix, t'hem enviat un enllaç per restablir la contrasenya.",
+    "back": "Torna a l'entrada"
+  },
+  "newPassword": {
+    "title": "Crea la teva contrasenya",
+    "lead": "Tria una contrasenya per entrar a la intranet.",
+    "hint": "Mínim 8 caràcters.",
+    "submit": "Desa i entra",
+    "error": "No s'ha pogut desar la contrasenya. Prova'n una altra.",
+    "expiredTitle": "Enllaç caducat",
+    "expired": "Aquest enllaç ja no és vàlid. Demana'n un de nou."
+  },
+  "members": {
+    "title": "Membres",
+    "lead": "Tota la colla, en un sol lloc.",
+    "search": "Cerca per nom",
+    "filter": "Filtra per tipus",
+    "all": "Tots",
+    "titulars": "Titulars",
+    "supporters": "Supporters",
+    "empty": "No hi ha cap membre amb aquest filtre.",
+    "since": "des de {year}"
+  },
+  "profile": {
+    "details": "La meva fitxa",
+    "firstName": "Nom",
+    "lastName": "Cognoms",
+    "phone": "Telèfon",
+    "email": "Correu electrònic",
+    "emailHint": "Per canviar-lo, contacta amb la junta.",
+    "joinedAt": "Data d'entrada a la colla",
+    "emergencyName": "Contacte d'emergència (nom)",
+    "emergencyPhone": "Contacte d'emergència (telèfon)",
+    "saved": "Canvis desats.",
+    "notifications": "Notificacions per correu",
+    "notifyBolos": "Avisos de bolos",
+    "notifyMeetings": "Avisos de reunions",
+    "notifyRehearsals": "Recordatoris d'assaig",
+    "since": "Membre de la colla des de {year}",
+    "logout": "Surt"
+  },
+  "users": {
+    "title": "Gestió d'usuaris",
+    "lead": "Dóna d'alta i gestiona els membres de la colla.",
+    "invite": "Convida un membre",
+    "sendInvite": "Envia la invitació",
+    "type": "Tipus",
+    "admin": "Junta (admin)",
+    "active": "Actiu",
+    "inactive": "De baixa",
+    "deactivate": "Dóna de baixa",
+    "reactivate": "Reactiva",
+    "duplicate": "Aquest correu ja està registrat.",
+    "inviteError": "No s'ha pogut enviar la invitació."
   }
 }

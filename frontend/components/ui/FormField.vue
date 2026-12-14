@@ -7,6 +7,7 @@ const props = defineProps<{
   hint?: string
   error?: string
   required?: boolean
+  disabled?: boolean
 }>()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
@@ -25,6 +26,7 @@ const describedBy = () =>
       :type="type ?? 'text'"
       :value="modelValue"
       :required="required"
+      :disabled="disabled"
       :aria-invalid="error ? 'true' : undefined"
       :aria-describedby="describedBy()"
       @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"

@@ -11,7 +11,8 @@ services:
   frontend:
     build:
       target: dev
-    command: npm run dev -- --host 0.0.0.0
+    # Re-sync dependencies: node_modules lives in a named volume that outlives image rebuilds
+    command: sh -c "npm install --no-audit --no-fund && npm run dev -- --host 0.0.0.0"
     environment:
       CHOKIDAR_USEPOLLING: "true"
     volumes:
