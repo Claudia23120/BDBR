@@ -358,7 +358,7 @@ const buttonLabel = computed(() => {
       <section class="sec">
         <div class="wrap">
           <p v-if="notFound" role="alert">{{ t('events.notFound') }}</p>
-          <p v-else-if="loading" role="status">{{ t('common.loading') }}</p>
+          <EventDetailSkeleton v-else-if="loading" />
         </div>
       </section>
     </template>

@@ -108,7 +108,12 @@ onMounted(load)
 
         <BaseToggle v-if="isAdmin" v-model="showInactive" :label="t('users.showInactive')" />
         <p v-if="failed" role="alert">{{ t('common.error') }}</p>
-        <p v-else-if="loading" role="status">{{ t('common.loading') }}</p>
+        <div v-else-if="loading" role="status" aria-busy="true">
+          <span class="visually-hidden">{{ t('common.loading') }}</span>
+          <ul class="grid">
+            <li v-for="n in 6" :key="n"><MemberCardSkeleton /></li>
+          </ul>
+        </div>
         <p v-else-if="!members.length" class="empty">{{ t('members.empty') }}</p>
         <ul v-else class="grid">
           <li v-for="m in members" :key="m.id">

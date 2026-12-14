@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import BaseModal from '../components/ui/BaseModal.vue'
 import BaseToggle from '../components/ui/BaseToggle.vue'
 import ProgressBar from '../components/ui/ProgressBar.vue'
+import SkeletonBlock from '../components/ui/SkeletonBlock.vue'
 import StatusTag from '../components/ui/StatusTag.vue'
 import UserAvatar from '../components/ui/UserAvatar.vue'
 
@@ -54,5 +55,14 @@ describe('BaseModal', () => {
     ;(document.body.querySelector('.modal__close') as HTMLElement).click()
     expect(wrapper.emitted('close')).toBeTruthy()
     wrapper.unmount()
+  })
+})
+
+describe('SkeletonBlock', () => {
+  it('is decorative and takes its size from props', () => {
+    const wrapper = mount(SkeletonBlock, { props: { width: '40%', height: '24px' } })
+    expect(wrapper.attributes('aria-hidden')).toBe('true')
+    expect(wrapper.attributes('style')).toContain('width: 40%')
+    expect(wrapper.attributes('style')).toContain('height: 24px')
   })
 })

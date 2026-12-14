@@ -67,7 +67,9 @@ const year = new Date().getFullYear()
         </div>
 
         <p v-if="failed" role="alert">{{ t('common.error') }}</p>
-        <p v-else-if="loading" role="status">{{ t('common.loading') }}</p>
+        <template v-else-if="loading">
+          <EventCardSkeleton v-for="n in 3" :key="n" />
+        </template>
         <p v-else-if="!events.length" class="empty">
           {{ t(kind === 'bolo' ? 'events.emptyBolos' : 'events.emptyMeetings') }}
         </p>
