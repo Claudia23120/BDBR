@@ -1,0 +1,52 @@
+import time
+import uuid
+
+import jwt
+from cryptography.hazmat.primitives.asymmetric import ec
+from sqlalchemy.orm import Session
+
+from app.models import Profile
+
+ISSUER = "https://test.supabase.co/auth/v1"
+SIGNING_KEY = ec.generate_private_key(ec.SECP256R1())
+
+
+class FakeSupabaseAdmin:
+    def __init__(self) -> None:
+        self.invited: list[str] = []
+        self.banned: dict[uuid.UUID, bool] = {}
+
+    def invite(self, email: str) -> uuid.UUID:
+        self.invited.append(email)
+        return uuid.uuid4()
+
+    def set_banned(self, user_id: uuid.UUID, banned: bool) -> None:
+        self.banned[user_id] = banned
+
+    def delete_user(self, user_id: uuid.UUID) -> None:
+        pass
+
+
+def make_token(user_id, *, key=None, exp_delta=3600, aud="authenticated", iss=ISSUER, **extra):
+    now = int(time.time())
+    claims = {"sub": str(user_id), "aud": aud, "iss": iss, "iat": now, "exp": now + exp_delta}
+    claims.update(extra)
+    return jwt.encode(claims, key or SIGNING_KEY, algorithm="ES256")
+
+
+def add_profile(db: Session, name: str = "Anna", **kwargs) -> Profile:
+    profile = Profile(
+        id=kwargs.pop("id", uuid.uuid4()),
+        email=kwargs.pop("email", f"{name.lower()}@example.org"),
+        first_name=name,
+        last_name="[Cognom]",
+        phone=kwargs.pop("phone", "[Telèfon]"),
+        **kwargs,
+    )
+    db.add(profile)
+    db.commit()
+    return profile
+
+
+def headers(profile: Profile, **kwargs) -> dict[str, str]:
+    return {"Authorization": f"Bearer {make_token(profile.id, **kwargs)}"}

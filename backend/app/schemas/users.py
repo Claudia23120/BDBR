@@ -1,0 +1,78 @@
+import uuid
+from datetime import date
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+MemberType = Literal["titular", "supporter"]
+Role = Literal["normal", "admin"]
+
+
+class _Out(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+
+class MemberOut(_Out):
+    """What any logged-in member can see about another member. No contact data."""
+
+    id: uuid.UUID
+    first_name: str
+    last_name: str
+    member_type: MemberType
+    position: str | None
+    joined_at: date | None
+
+
+class MeOut(_Out):
+    id: uuid.UUID
+    email: str
+    first_name: str
+    last_name: str
+    phone: str | None
+    member_type: MemberType
+    role: Role
+    position: str | None
+    joined_at: date | None
+    emergency_contact_name: str | None
+    emergency_contact_phone: str | None
+    notify_bolos: bool
+    notify_meetings: bool
+    notify_rehearsals: bool
+
+
+class MeUpdate(BaseModel):
+    """Fields a member may edit on their own profile."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    first_name: str | None = Field(default=None, min_length=1, max_length=100)
+    last_name: str | None = Field(default=None, min_length=1, max_length=100)
+    phone: str | None = Field(default=None, max_length=30)
+    joined_at: date | None = None
+    emergency_contact_name: str | None = Field(default=None, max_length=100)
+    emergency_contact_phone: str | None = Field(default=None, max_length=30)
+    notify_bolos: bool | None = None
+    notify_meetings: bool | None = None
+    notify_rehearsals: bool | None = None
+
+
+class AdminUserOut(MeOut):
+    is_active: bool
+
+
+class UserInvite(BaseModel):
+    email: EmailStr
+    first_name: str = Field(min_length=1, max_length=100)
+    last_name: str = Field(min_length=1, max_length=100)
+    member_type: MemberType = "titular"
+    role: Role = "normal"
+    joined_at: date | None = None
+
+
+class AdminUserUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    member_type: MemberType | None = None
+    role: Role | None = None
+    position: str | None = Field(default=None, max_length=100)
+    is_active: bool | None = None
