@@ -1,3 +1,4 @@
+from datetime import date
 from types import SimpleNamespace
 
 import pytest
@@ -6,7 +7,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.core import auth
+from app.core import auth, clock
 from app.db import Base, get_db
 from app.main import app
 from app.models import Profile
@@ -49,3 +50,10 @@ def admin(db) -> Profile:
 @pytest.fixture
 def member(db) -> Profile:
     return add_profile(db, "Maria", emergency_contact_phone="[Telèfon]")
+
+
+@pytest.fixture(autouse=True)
+def frozen_today(monkeypatch) -> date:
+    """The tests' "today": events before it are past."""
+    monkeypatch.setattr(clock, "today", lambda: date(2026, 12, 14))
+    return date(2026, 12, 14)

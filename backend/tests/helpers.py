@@ -50,3 +50,19 @@ def add_profile(db: Session, name: str = "Anna", **kwargs) -> Profile:
 
 def headers(profile: Profile, **kwargs) -> dict[str, str]:
     return {"Authorization": f"Bearer {make_token(profile.id, **kwargs)}"}
+
+
+def add_event(db: Session, title: str = "Bolo", **kwargs):
+    from datetime import date
+
+    from app.models import Event
+
+    event = Event(
+        kind=kwargs.pop("kind", "bolo"),
+        title=title,
+        event_date=kwargs.pop("event_date", date(2027, 2, 13)),
+        **kwargs,
+    )
+    db.add(event)
+    db.commit()
+    return event

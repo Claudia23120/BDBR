@@ -1,0 +1,322 @@
+import uuid
+from datetime import date
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Response, status
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.core import clock
+from app.core.auth import AdminUser, CurrentUser
+from app.db import get_db
+from app.models import Event, EventAttendee, EventResponsible, EventScheduleItem, Profile
+from app.schemas.events import (
+    AttendeeOut,
+    EventCreate,
+    EventDetail,
+    EventKind,
+    EventSummary,
+    EventUpdate,
+    PersonOut,
+    ScheduleItem,
+)
+from app.services.ics import build_calendar
+
+router = APIRouter(tags=["events"])
+Db = Annotated[Session, Depends(get_db)]
+
+
+# --- helpers ---------------------------------------------------------------------------------
+
+
+def _get_event(db: Session, event_id: uuid.UUID) -> Event:
+    event = db.get(Event, event_id)
+    if event is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Event not found")
+    return event
+
+
+def _is_past(event: Event) -> bool:
+    return event.event_date < clock.today()
+
+
+def _summaries(db: Session, events: list[Event], me_id: uuid.UUID) -> list[EventSummary]:
+    ids = [e.id for e in events]
+    counts: dict[uuid.UUID, int] = {}
+    mine: set[uuid.UUID] = set()
+    if ids:
+        rows = db.execute(
+            select(EventAttendee.event_id, func.count())
+            .where(EventAttendee.event_id.in_(ids))
+            .group_by(EventAttendee.event_id)
+        ).all()
+        counts = {event_id: n for event_id, n in rows}
+        mine = set(
+            db.scalars(
+                select(EventAttendee.event_id).where(
+                    EventAttendee.event_id.in_(ids), EventAttendee.user_id == me_id
+                )
+            )
+        )
+    return [
+        EventSummary(
+            id=e.id,
+            kind=e.kind,
+            title=e.title,
+            description=e.description,
+            location=e.location,
+            event_date=e.event_date,
+            start_time=e.start_time,
+            end_time=e.end_time,
+            status=e.status,
+            is_past=_is_past(e),
+            attendee_count=counts.get(e.id, 0),
+            me_attending=e.id in mine,
+        )
+        for e in events
+    ]
+
+
+def _detail(db: Session, event: Event, me_id: uuid.UUID) -> EventDetail:
+    summary = _summaries(db, [event], me_id)[0]
+    attendees = db.execute(
+        select(Profile)
+        .join(EventAttendee, EventAttendee.user_id == Profile.id)
+        .where(EventAttendee.event_id == event.id)
+        .order_by(EventAttendee.created_at, Profile.first_name)
+    ).scalars()
+    return EventDetail(
+        **summary.model_dump(),
+        meeting_point=event.meeting_point,
+        agenda=[line.strip() for line in (event.agenda or "").splitlines() if line.strip()],
+        latitude=event.latitude,
+        longitude=event.longitude,
+        responsibles=[PersonOut.model_validate(r.user) for r in event.responsibles],
+        schedule=[ScheduleItem.model_validate(item) for item in event.schedule],
+        attendees=[AttendeeOut.model_validate(p) for p in attendees],
+    )
+
+
+def _load_responsibles(db: Session, ids: list[uuid.UUID]) -> list[uuid.UUID]:
+    unique = list(dict.fromkeys(ids))
+    if not unique:
+        return []
+    valid = set(
+        db.scalars(
+            select(Profile.id).where(
+                Profile.id.in_(unique),
+                Profile.is_active.is_(True),
+                Profile.member_type == "titular",
+            )
+        )
+    )
+    if len(valid) != len(unique):
+        raise HTTPException(
+            422, "Responsibles must be active titular members"
+        )
+    return unique
+
+
+def _set_responsibles(event: Event, ids: list[uuid.UUID]) -> None:
+    event.responsibles = [EventResponsible(user_id=user_id) for user_id in ids]
+
+
+def _set_schedule(event: Event, items: list[ScheduleItem]) -> None:
+    event.schedule = [
+        EventScheduleItem(position=i, time=item.time, text=item.text)
+        for i, item in enumerate(sorted(items, key=lambda item: item.time))
+    ]
+
+
+# --- queries ---------------------------------------------------------------------------------
+
+
+def _query(
+    db: Session,
+    *,
+    kind: EventKind | None,
+    when: Literal["upcoming", "past", "all"],
+    date_from: date | None,
+    date_to: date | None,
+) -> list[Event]:
+    stmt = select(Event)
+    if kind:
+        stmt = stmt.where(Event.kind == kind)
+    if date_from:
+        stmt = stmt.where(Event.event_date >= date_from)
+    if date_to:
+        stmt = stmt.where(Event.event_date <= date_to)
+    today = clock.today()
+    if when == "upcoming":
+        stmt = stmt.where(Event.event_date >= today)
+    elif when == "past":
+        stmt = stmt.where(Event.event_date < today)
+    descending = when == "past"
+    order = (Event.event_date.desc(),) if descending else (Event.event_date, Event.start_time)
+    return list(db.scalars(stmt.order_by(*order)))
+
+
+@router.get("/events", response_model=list[EventSummary])
+def list_events(
+    user: CurrentUser,
+    db: Db,
+    kind: EventKind | None = None,
+    when: Literal["upcoming", "past", "all"] = "all",
+    date_from: date | None = None,
+    date_to: date | None = None,
+):
+    events = _query(db, kind=kind, when=when, date_from=date_from, date_to=date_to)
+    return _summaries(db, events, user.id)
+
+
+@router.get("/events/{event_id}", response_model=EventDetail)
+def read_event(event_id: uuid.UUID, user: CurrentUser, db: Db):
+    return _detail(db, _get_event(db, event_id), user.id)
+
+
+@router.get("/events/{event_id}/ics")
+def event_ics(event_id: uuid.UUID, _user: CurrentUser, db: Db):
+    event = _get_event(db, event_id)
+    return _ics_response(build_calendar([event]), "bdbr-event.ics")
+
+
+@router.get("/calendar.ics")
+def calendar_ics(
+    _user: CurrentUser,
+    db: Db,
+    date_from: date | None = None,
+    date_to: date | None = None,
+    kind: EventKind | None = None,
+):
+    events = _query(db, kind=kind, when="all", date_from=date_from, date_to=date_to)
+    return _ics_response(build_calendar(events), "bdbr-calendar.ics")
+
+
+def _ics_response(body: str, filename: str) -> Response:
+    return Response(
+        body,
+        media_type="text/calendar; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+# --- admin: create / edit / delete -----------------------------------------------------------
+
+
+@router.post("/events", response_model=EventDetail, status_code=status.HTTP_201_CREATED)
+def create_event(body: EventCreate, admin: AdminUser, db: Db):
+    is_bolo = body.kind == "bolo"
+    event = Event(
+        kind=body.kind,
+        title=body.title.strip(),
+        description=body.description,
+        location=body.location,
+        latitude=body.latitude,
+        longitude=body.longitude,
+        event_date=body.event_date,
+        start_time=body.start_time,
+        end_time=body.end_time,
+        # Bolo-only and meeting-only fields are dropped for the other kind
+        meeting_point=body.meeting_point if is_bolo else None,
+        agenda=None if is_bolo else body.agenda,
+        created_by=admin.id,
+    )
+    if is_bolo:
+        _set_responsibles(event, _load_responsibles(db, body.responsible_ids))
+        _set_schedule(event, body.schedule)
+    db.add(event)
+    db.commit()
+    return _detail(db, event, admin.id)
+
+
+@router.patch("/events/{event_id}", response_model=EventDetail)
+def update_event(event_id: uuid.UUID, body: EventUpdate, admin: AdminUser, db: Db):
+    event = _get_event(db, event_id)
+    changes = body.model_dump(exclude_unset=True)
+    responsible_ids = changes.pop("responsible_ids", None)
+    schedule = changes.pop("schedule", None)
+
+    for field in ("title", "event_date", "status", "description", "location"):
+        if field in changes and changes[field] is None:
+            changes.pop(field)  # non-nullable columns ignore an explicit null
+    if "latitude" in changes or "longitude" in changes:
+        lat, lng = changes.get("latitude"), changes.get("longitude")
+        if (lat is None) != (lng is None):
+            raise HTTPException(
+                422, "latitude and longitude go together"
+            )
+    is_bolo = event.kind == "bolo"
+    if not is_bolo:
+        changes.pop("meeting_point", None)
+    else:
+        changes.pop("agenda", None)
+    for field, value in changes.items():
+        setattr(event, field, value.strip() if field == "title" else value)
+
+    if is_bolo and responsible_ids is not None:
+        _set_responsibles(event, _load_responsibles(db, responsible_ids))
+    if is_bolo and schedule is not None:
+        _set_schedule(event, [ScheduleItem(**item) for item in schedule])
+    db.commit()
+    return _detail(db, event, admin.id)
+
+
+@router.delete("/events/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_event(event_id: uuid.UUID, _admin: AdminUser, db: Db):
+    db.delete(_get_event(db, event_id))
+    db.commit()
+
+
+# --- attendance ------------------------------------------------------------------------------
+
+
+def _set_attendance(db: Session, event: Event, user_id: uuid.UUID, attending: bool) -> None:
+    existing = db.get(EventAttendee, (event.id, user_id))
+    if attending and existing is None:
+        db.add(EventAttendee(event_id=event.id, user_id=user_id))
+    elif not attending and existing is not None:
+        db.delete(existing)
+    db.commit()
+
+
+@router.put("/events/{event_id}/attendance", response_model=EventDetail)
+def join_event(event_id: uuid.UUID, user: CurrentUser, db: Db):
+    event = _get_event(db, event_id)
+    _ensure_self_service_open(event)
+    _set_attendance(db, event, user.id, True)
+    return _detail(db, event, user.id)
+
+
+@router.delete("/events/{event_id}/attendance", response_model=EventDetail)
+def leave_event(event_id: uuid.UUID, user: CurrentUser, db: Db):
+    event = _get_event(db, event_id)
+    _ensure_self_service_open(event)
+    _set_attendance(db, event, user.id, False)
+    return _detail(db, event, user.id)
+
+
+def _ensure_self_service_open(event: Event) -> None:
+    """Members change their own sign-up only before the event; admins can fix it afterwards."""
+    if event.status == "cancelled":
+        raise HTTPException(status.HTTP_409_CONFLICT, "Event is cancelled")
+    if _is_past(event):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Event already took place")
+
+
+@router.put("/events/{event_id}/attendees/{user_id}", response_model=EventDetail)
+def admin_add_attendee(event_id: uuid.UUID, user_id: uuid.UUID, admin: AdminUser, db: Db):
+    event = _get_event(db, event_id)
+    target = db.get(Profile, user_id)
+    if target is None or not target.is_active:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Active member not found")
+    _set_attendance(db, event, user_id, True)
+    return _detail(db, event, admin.id)
+
+
+@router.delete("/events/{event_id}/attendees/{user_id}", response_model=EventDetail)
+def admin_remove_attendee(event_id: uuid.UUID, user_id: uuid.UUID, admin: AdminUser, db: Db):
+    event = _get_event(db, event_id)
+    _set_attendance(db, event, user_id, False)
+    return _detail(db, event, admin.id)
+
+
