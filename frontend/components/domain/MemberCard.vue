@@ -5,6 +5,7 @@ const props = defineProps<{
   type: 'titular' | 'supporter'
   position: string | null
   joinedAt: string | null
+  inactive?: boolean
 }>()
 
 const roleText = computed(
@@ -21,9 +22,11 @@ const roleText = computed(
       <div class="m__role">{{ roleText }}</div>
     </div>
     <StatusTag class="m__type">{{ t(`memberType.${type}`) }}</StatusTag>
+    <StatusTag v-if="inactive" tone="muted">{{ t('users.inactive') }}</StatusTag>
     <div v-if="joinedAt" class="m__foot">
       <span>{{ t('members.sinceLabel') }} <b>{{ joinedAt.slice(0, 4) }}</b></span>
     </div>
+    <div v-if="$slots.actions" class="m__actions"><slot name="actions" /></div>
   </article>
 </template>
 
@@ -61,6 +64,9 @@ const roleText = computed(
   font-size: 15.5px;
   color: var(--color-muted);
 }
+.m__actions {
+  margin-top: 8px;
+}
 .m__foot b {
   font-family: var(--font-title);
   font-weight: 500;
@@ -70,6 +76,7 @@ const roleText = computed(
 /* Mobile: compact row */
 @media (max-width: 767px) {
   .m {
+    flex-wrap: wrap;
     flex-direction: row;
     align-items: center;
     gap: 14px;
@@ -81,6 +88,10 @@ const roleText = computed(
   }
   .m__avatar-sm {
     display: block;
+  }
+  .m__actions {
+    flex-basis: 100%;
+    margin-top: 0;
   }
   .m__text {
     flex: 1;

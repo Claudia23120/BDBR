@@ -43,7 +43,6 @@
     "label": "Navegació principal",
     "members": "Membres",
     "profile": "Perfil",
-    "users": "Usuaris",
     "membersShort": "Colla",
     "roleMember": "Membre",
     "roleAdmin": "Junta",
@@ -130,8 +129,6 @@
     "alerts": "Avisos"
   },
   "users": {
-    "title": "Gestió d'usuaris",
-    "lead": "Dóna d'alta i gestiona els membres de la colla.",
     "invite": "Convida un membre",
     "sendInvite": "Envia la invitació",
     "type": "Tipus",
@@ -142,8 +139,7 @@
     "reactivate": "Reactiva",
     "duplicate": "Aquest correu ja està registrat.",
     "inviteError": "No s'ha pogut enviar la invitació.",
-    "kicker": "Junta",
-    "list": "Llistat",
-    "heading": "Membres de la colla"
+    "manage": "Gestiona",
+    "showInactive": "Mostra els membres de baixa"
   }
 }

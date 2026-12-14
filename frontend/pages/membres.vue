@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { AdminUser } from '~/components/domain/ManageMemberModal.vue'
+
 interface Member {
   id: string
   first_name: string
@@ -6,12 +8,16 @@ interface Member {
   member_type: 'titular' | 'supporter'
   position: string | null
   joined_at: string | null
+  is_active?: boolean
 }
 
 const { t } = useI18n()
 const api = useApi()
-const { isAdmin } = useAuth()
+const { isAdmin, me } = useAuth()
 const inviteOpen = ref(false)
+const managing = ref<AdminUser | null>(null)
+const showInactive = ref(false)
+const all = ref<(Member & Partial<AdminUser>)[]>([])
 
 const q = ref('')
 const type = ref('all')
@@ -21,7 +27,6 @@ const tabs = computed(() => [
   { key: 'supporter', label: t('members.supporters') },
 ])
 
-const members = ref<Member[]>([])
 const loading = ref(true)
 const failed = ref(false)
 
@@ -29,9 +34,12 @@ async function load() {
   loading.value = true
   failed.value = false
   try {
-    members.value = await api<Member[]>('/members', {
-      query: { q: q.value || undefined, member_type: type.value === 'all' ? undefined : type.value },
-    })
+    // Admins get the full records (and inactive members) from /users and filter here.
+    all.value = isAdmin.value
+      ? await api<AdminUser[]>('/users')
+      : await api<Member[]>('/members', {
+          query: { q: q.value || undefined, member_type: type.value === 'all' ? undefined : type.value },
+        })
   } catch {
     failed.value = true
   } finally {
@@ -39,12 +47,31 @@ async function load() {
   }
 }
 
+const members = computed(() => {
+  if (!isAdmin.value) return all.value
+  const needle = q.value.trim().toLowerCase()
+  return all.value.filter(
+    (m) =>
+      (showInactive.value || m.is_active !== false) &&
+      (type.value === 'all' || m.member_type === type.value) &&
+      (!needle || `${m.first_name} ${m.last_name}`.toLowerCase().includes(needle)),
+  )
+})
+
+function onUpdated(user: AdminUser) {
+  const i = all.value.findIndex((m) => m.id === user.id)
+  if (i >= 0) all.value[i] = user
+  managing.value = user
+}
+
 let timer: ReturnType<typeof setTimeout>
+// Non-admins filter on the server; admins filter locally
 watch(q, () => {
+  if (isAdmin.value) return
   clearTimeout(timer)
   timer = setTimeout(load, 250)
 })
-watch(type, load)
+watch(type, () => !isAdmin.value && load())
 onMounted(load)
 </script>
 
@@ -79,6 +106,7 @@ onMounted(load)
           </div>
         </div>
 
+        <BaseToggle v-if="isAdmin" v-model="showInactive" :label="t('users.showInactive')" />
         <p v-if="failed" role="alert">{{ t('common.error') }}</p>
         <p v-else-if="loading" role="status">{{ t('common.loading') }}</p>
         <p v-else-if="!members.length" class="empty">{{ t('members.empty') }}</p>
@@ -89,12 +117,20 @@ onMounted(load)
               :type="m.member_type"
               :position="m.position"
               :joined-at="m.joined_at"
-            />
+              :inactive="m.is_active === false"
+            >
+              <template v-if="isAdmin" #actions>
+                <BaseButton variant="ghost" size="sm" @click="managing = m as AdminUser">
+                  {{ t('users.manage') }}
+                </BaseButton>
+              </template>
+            </MemberCard>
           </li>
         </ul>
       </div>
     </section>
     <InviteMemberModal :open="inviteOpen" @close="inviteOpen = false" @created="load" />
+    <ManageMemberModal :user="managing" :self-id="me?.id" @close="managing = null" @updated="onUpdated" />
   </div>
 </template>
 
