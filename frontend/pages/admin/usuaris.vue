@@ -65,51 +65,56 @@ onMounted(load)
 
 <template>
   <div>
-    <SectionHeader :kicker="t('nav.users')" :title="t('users.title')" :lead="t('users.lead')" />
-    <div class="container page">
-      <p><BaseButton variant="fire" @click="inviteOpen = true">{{ t('users.invite') }}</BaseButton></p>
+    <SectionHeader :kicker="t('users.kicker')" :title="t('users.title')" :lead="t('users.lead')" />
+    <section class="sec">
+      <div class="wrap">
+        <div class="num">{{ t('users.list') }}</div>
+        <h2 class="title-section">{{ t('users.heading') }}</h2>
+        <p class="invite"><BaseButton variant="fire" @click="inviteOpen = true">{{ t('users.invite') }}</BaseButton></p>
 
-      <p v-if="loading" role="status">{{ t('common.loading') }}</p>
-      <p v-if="failed" role="alert">{{ t('common.error') }}</p>
-      <ul class="list">
-        <li v-for="u in users" :key="u.id">
-          <BaseCard>
-            <div class="head">
-              <UserAvatar :name="`${u.first_name} ${u.last_name}`" />
-              <div>
-                <strong>{{ u.first_name }} {{ u.last_name }}</strong>
-                <div class="meta">{{ u.email }}<span v-if="u.phone"> · {{ u.phone }}</span></div>
+        <p v-if="failed" role="alert">{{ t('common.error') }}</p>
+        <p v-else-if="loading" role="status">{{ t('common.loading') }}</p>
+        <ul class="list">
+          <li v-for="u in users" :key="u.id">
+            <BaseCard>
+              <div class="head">
+                <UserAvatar :name="`${u.first_name} ${u.last_name}`" size="sm" />
+                <div class="head__text">
+                  <h3 class="title-s">{{ u.first_name }} {{ u.last_name }}</h3>
+                  <div class="meta">{{ u.email }}<span v-if="u.phone"> · {{ u.phone }}</span></div>
+                </div>
+                <StatusTag :tone="u.is_active ? 'ok' : 'muted'">
+                  {{ u.is_active ? t('users.active') : t('users.inactive') }}
+                </StatusTag>
               </div>
-              <StatusTag :tone="u.is_active ? 'default' : 'muted'">
-                {{ u.is_active ? t('users.active') : t('users.inactive') }}
-              </StatusTag>
-            </div>
-            <div class="controls">
-              <BaseSelect
-                :id="`type-${u.id}`"
-                :label="t('users.type')"
-                :model-value="u.member_type"
-                :options="typeOptions"
-                @update:model-value="update(u, { member_type: $event })"
-              />
-              <BaseToggle
-                :model-value="u.role === 'admin'"
-                :label="t('users.admin')"
-                :disabled="u.id === me?.id"
-                @update:model-value="update(u, { role: $event ? 'admin' : 'normal' })"
-              />
-              <BaseButton
-                v-if="u.id !== me?.id"
-                variant="ghost"
-                @click="update(u, { is_active: !u.is_active })"
-              >
-                {{ u.is_active ? t('users.deactivate') : t('users.reactivate') }}
-              </BaseButton>
-            </div>
-          </BaseCard>
-        </li>
-      </ul>
-    </div>
+              <div class="controls">
+                <BaseSelect
+                  :id="`type-${u.id}`"
+                  :label="t('users.type')"
+                  :model-value="u.member_type"
+                  :options="typeOptions"
+                  @update:model-value="update(u, { member_type: $event })"
+                />
+                <BaseToggle
+                  :model-value="u.role === 'admin'"
+                  :label="t('users.admin')"
+                  :disabled="u.id === me?.id"
+                  @update:model-value="update(u, { role: $event ? 'admin' : 'normal' })"
+                />
+                <BaseButton
+                  v-if="u.id !== me?.id"
+                  variant="ghost"
+                  size="sm"
+                  @click="update(u, { is_active: !u.is_active })"
+                >
+                  {{ u.is_active ? t('users.deactivate') : t('users.reactivate') }}
+                </BaseButton>
+              </div>
+            </BaseCard>
+          </li>
+        </ul>
+      </div>
+    </section>
 
     <BaseModal
       :open="inviteOpen"
@@ -123,40 +128,48 @@ onMounted(load)
         <FormField id="inv-last" v-model="invite.last_name" :label="t('profile.lastName')" required />
         <BaseSelect id="inv-type" v-model="invite.member_type" :label="t('users.type')" :options="typeOptions" />
         <p v-if="inviteError" role="alert">{{ inviteError }}</p>
-        <p><BaseButton type="submit">{{ t('users.sendInvite') }}</BaseButton></p>
+        <p class="send"><BaseButton type="submit" block>{{ t('users.sendInvite') }}</BaseButton></p>
       </form>
     </BaseModal>
   </div>
 </template>
 
 <style scoped>
-.page {
-  padding-top: var(--space-4);
-  padding-bottom: var(--space-5);
+.invite {
+  margin-bottom: 24px;
 }
 .list {
-  list-style: none;
-  padding: 0;
   display: grid;
-  gap: var(--space-3);
+  gap: 0;
 }
 .head {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: 16px;
 }
-.head > :nth-child(2) {
+.head__text {
   flex: 1;
+  min-width: 0;
+}
+.head__text .title-s {
+  margin-bottom: 2px;
+  font-size: 18px;
 }
 .meta {
-  font-size: 0.9rem;
+  font-size: 15px;
+  color: var(--color-muted);
   word-break: break-all;
 }
 .controls {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: 16px 24px;
   align-items: flex-end;
-  margin-top: var(--space-3);
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-line);
+}
+.send {
+  margin-top: 16px;
 }
 </style>

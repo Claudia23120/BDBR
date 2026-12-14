@@ -2,9 +2,6 @@
 *::before,
 *::after {
   box-sizing: border-box;
-  /* Dry, heraldic look: no rounded corners, no soft shadows */
-  border-radius: 0;
-  box-shadow: none;
 }
 
 html {
@@ -17,7 +14,7 @@ body {
   color: var(--color-ink);
   font-family: var(--font-body);
   font-size: 18px;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 h1,
@@ -25,15 +22,36 @@ h2,
 h3,
 h4 {
   font-family: var(--font-title);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  line-height: 1.2;
-  margin: 0 0 var(--space-3);
+  font-weight: 500;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
 }
 
 a {
-  color: var(--color-crimson);
+  color: inherit;
+}
+
+/* Heraldic look: square corners everywhere */
+button,
+input,
+select,
+textarea {
+  border-radius: 0;
+  font: inherit;
 }
 
 :focus-visible {
@@ -50,9 +68,75 @@ a {
   white-space: nowrap;
 }
 
-.container {
-  width: 100%;
-  max-width: var(--content-max);
+/* Page sections (same rhythm as the prototype) */
+.sec {
+  padding: 56px 32px 72px;
+}
+.wrap {
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 0 var(--space-3);
+}
+.num {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-title);
+  font-size: 13px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-crimson-accent);
+}
+.num::after {
+  content: '';
+  height: 1px;
+  width: 60px;
+  background: currentColor;
+  opacity: 0.6;
+}
+.title-section {
+  font-size: clamp(28px, 3.4vw, 42px);
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  color: var(--color-crimson);
+  margin: 12px 0 24px;
+}
+.title-s {
+  font-weight: 600;
+  font-size: 21px;
+  letter-spacing: 0.06em;
+  color: var(--color-crimson);
+  margin-bottom: 12px;
+}
+.sub-title {
+  font-family: var(--font-title);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-crimson);
+  margin: 26px 0 14px;
+}
+.note-italic {
+  font-style: italic;
+  color: var(--color-crimson-accent);
+}
+
+@media (max-width: 767px) {
+  body {
+    font-size: 17px;
+    line-height: 1.45;
+  }
+  .sec {
+    padding: 18px 16px 28px;
+  }
+  .title-section {
+    font-size: 26px;
+    margin: 6px 0 14px;
+  }
+  .num {
+    font-size: 11.5px;
+  }
+  .title-s {
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
 }

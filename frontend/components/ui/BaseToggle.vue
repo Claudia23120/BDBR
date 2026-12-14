@@ -1,5 +1,11 @@
 <script setup lang="ts">
-const props = defineProps<{ modelValue: boolean; label: string; disabled?: boolean }>()
+const props = defineProps<{
+  modelValue: boolean
+  label: string
+  disabled?: boolean
+  /** Full-width settings row with a divider (label left, switch right) */
+  row?: boolean
+}>()
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
 
 function toggle() {
@@ -10,16 +16,15 @@ function toggle() {
 <template>
   <button
     class="toggle"
+    :class="{ 'toggle--row': row }"
     type="button"
     role="switch"
     :aria-checked="modelValue"
     :disabled="disabled"
     @click="toggle"
   >
-    <span class="toggle__track" :class="{ 'toggle__track--on': modelValue }" aria-hidden="true">
-      <span class="toggle__thumb" />
-    </span>
     <span class="toggle__label">{{ label }}</span>
+    <span class="toggle__track" :class="{ 'toggle__track--on': modelValue }" aria-hidden="true" />
   </button>
 </template>
 
@@ -27,35 +32,52 @@ function toggle() {
 .toggle {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  min-height: var(--tap-size);
-  padding: 0;
+  gap: 16px;
+  min-height: 52px;
+  padding: 10px 0;
   background: none;
   border: 0;
-  font: inherit;
   color: var(--color-ink);
+  text-align: left;
   cursor: pointer;
+}
+.toggle--row {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--color-line);
+}
+.toggle--row:last-child {
+  border-bottom: 0;
 }
 .toggle:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 .toggle__track {
+  position: relative;
+  flex: none;
   width: 44px;
-  height: 24px;
+  height: 26px;
+  background: var(--color-line);
   border: var(--border);
-  background: var(--color-linen-dark);
-  padding: 2px;
-  display: flex;
+  transition: 0.2s;
+}
+.toggle__track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  background: var(--color-crimson-accent);
+  transition: 0.2s;
 }
 .toggle__track--on {
   background: var(--color-crimson);
-  justify-content: flex-end;
 }
-.toggle__thumb {
-  width: 18px;
-  height: 18px;
-  background: var(--color-ochre);
-  border: var(--border);
+.toggle__track--on::after {
+  left: 20px;
+  background: var(--color-fire);
 }
 </style>

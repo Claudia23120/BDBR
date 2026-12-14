@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Plain text with a small diamond: deliberately NOT styled like a button.
-withDefaults(defineProps<{ tone?: 'default' | 'muted' | 'alert' }>(), { tone: 'default' })
+withDefaults(defineProps<{ tone?: 'default' | 'ok' | 'muted' | 'alert' }>(), { tone: 'default' })
 </script>
 
 <template>
@@ -14,21 +14,29 @@ withDefaults(defineProps<{ tone?: 'default' | 'muted' | 'alert' }>(), { tone: 'd
 .tag {
   display: inline-flex;
   align-items: center;
-  gap: 0.5em;
+  gap: 8px;
   font-family: var(--font-title);
-  font-size: 0.72rem;
+  font-size: 11px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-crimson);
+  color: var(--color-crimson-accent);
 }
 .tag__diamond {
-  width: 0.55em;
-  height: 0.55em;
-  background: currentColor;
+  flex: none;
+  width: 8px;
+  height: 8px;
   transform: rotate(45deg);
+  border: 1px solid currentColor;
+}
+.tag--ok {
+  color: var(--color-crimson);
+}
+.tag--ok .tag__diamond {
+  background: var(--color-fire);
+  border-color: var(--color-crimson);
 }
 .tag--muted {
-  color: #6b5a52;
+  color: var(--color-muted);
 }
 .tag--alert {
   color: #a3410a;

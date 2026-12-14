@@ -39,23 +39,34 @@ function onKey(event: KeyboardEvent, index: number) {
 <style scoped>
 .tabs {
   display: flex;
-  border-bottom: var(--border);
+  flex-wrap: wrap;
 }
 .tabs__tab {
   min-height: var(--tap-size);
-  padding: 0 var(--space-3);
-  background: none;
-  border: 0;
-  border-bottom: 3px solid transparent;
+  padding: 10px 20px;
+  margin-right: -1px;
+  background: transparent;
+  border: var(--border);
+  color: var(--color-crimson);
   font-family: var(--font-title);
-  font-size: 0.78rem;
-  letter-spacing: 0.16em;
+  font-size: 12.5px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-ink);
   cursor: pointer;
 }
 .tabs__tab--active {
-  color: var(--color-crimson);
-  border-bottom-color: var(--color-fire);
+  background: var(--color-crimson);
+  color: var(--color-ochre);
+}
+@media (max-width: 767px) {
+  .tabs {
+    width: 100%;
+  }
+  .tabs__tab {
+    flex: 1;
+    padding: 8px 6px;
+    font-size: 11.5px;
+    letter-spacing: 0.1em;
+  }
 }
 </style>

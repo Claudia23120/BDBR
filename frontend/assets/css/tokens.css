@@ -30,3 +30,11 @@
   --space-5: 40px;
   --content-max: 1120px;
 }
+
+:root {
+  --color-ink-soft: #4a2a26;
+  --color-muted: #5e4f42;
+  --color-line: #e3cfb0;
+  --color-fire-hover: #f0974b;
+  --border-ochre: 1px solid var(--color-ochre-dark);
+}

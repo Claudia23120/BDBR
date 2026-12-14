@@ -21,31 +21,58 @@ async function submit() {
 </script>
 
 <template>
-  <form @submit.prevent="submit">
-    <p class="kicker">{{ t('app.fullName') }}</p>
-    <h1>{{ t('login.title') }}</h1>
-    <FormField id="email" v-model="email" type="email" :label="t('login.email')" required />
-    <FormField
-      id="password"
-      v-model="password"
-      :type="showPassword ? 'text' : 'password'"
-      :label="t('login.password')"
-      :error="failed ? t('login.error') : undefined"
-      required
-    />
-    <BaseToggle v-model="showPassword" :label="t('login.showPassword')" />
-    <p><BaseButton type="submit" :disabled="busy">{{ t('login.submit') }}</BaseButton></p>
-    <p><NuxtLink to="/recuperar">{{ t('login.forgot') }}</NuxtLink></p>
-  </form>
+  <AuthBox :title="t('login.title')" :subtitle="t('login.subtitle')">
+    <form @submit.prevent="submit">
+      <FormField
+        id="email"
+        v-model="email"
+        type="email"
+        :label="t('login.email')"
+        :placeholder="t('login.emailPlaceholder')"
+        required
+      />
+      <FormField
+        id="password"
+        v-model="password"
+        :type="showPassword ? 'text' : 'password'"
+        :label="t('login.password')"
+        :error="failed ? t('login.error') : undefined"
+        required
+      >
+        <template #append>
+          <button
+            class="show"
+            type="button"
+            :aria-pressed="showPassword"
+            @click="showPassword = !showPassword"
+          >
+            {{ showPassword ? t('login.hide') : t('login.show') }}
+          </button>
+        </template>
+      </FormField>
+      <p class="forgot"><NuxtLink to="/recuperar">{{ t('login.forgot') }}</NuxtLink></p>
+      <BaseButton type="submit" block :disabled="busy">{{ t('login.submit') }}</BaseButton>
+    </form>
+    <template #note>{{ t('login.note') }}</template>
+  </AuthBox>
 </template>
 
 <style scoped>
-.kicker {
-  margin: 0 0 var(--space-2);
+.show {
+  min-width: 84px;
+  border: 0;
+  background: transparent;
+  color: var(--color-crimson);
   font-family: var(--font-title);
-  font-size: 0.7rem;
-  letter-spacing: 0.25em;
+  font-size: 11px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+  cursor: pointer;
+}
+.forgot {
+  text-align: right;
+  margin-bottom: 22px;
+  font-size: 15px;
   color: var(--color-crimson-accent);
 }
 </style>

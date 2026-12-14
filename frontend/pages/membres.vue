@@ -48,55 +48,92 @@ onMounted(load)
 
 <template>
   <div>
-    <SectionHeader :kicker="t('app.name')" :title="t('members.title')" :lead="t('members.lead')" />
-    <div class="container page">
-      <FormField id="search" v-model="q" type="search" :label="t('members.search')" />
-      <BaseTabs v-model="type" :items="tabs" :label="t('members.filter')" />
+    <SectionHeader
+      :kicker="t('members.kicker')"
+      :title="t('members.title')"
+      :subtitle="t('members.mobileSubtitle', { n: members.length })"
+      :lead="t('members.lead')"
+    />
+    <section class="sec">
+      <div class="wrap">
+        <div class="num">{{ t('members.list') }}</div>
+        <h2 class="title-section">{{ t('members.heading') }}</h2>
 
-      <p v-if="loading" role="status">{{ t('common.loading') }}</p>
-      <p v-else-if="failed" role="alert">{{ t('common.error') }}</p>
-      <p v-else-if="!members.length">{{ t('members.empty') }}</p>
-      <ul v-else class="list">
-        <li v-for="m in members" :key="m.id">
-          <BaseCard class="member">
-            <UserAvatar :name="`${m.first_name} ${m.last_name}`" />
-            <div>
-              <strong>{{ m.first_name }} {{ m.last_name }}</strong>
-              <div class="meta">
-                <StatusTag>{{ t(`memberType.${m.member_type}`) }}</StatusTag>
-                <span v-if="m.position">{{ m.position }}</span>
-                <span v-if="m.joined_at">{{ t('members.since', { year: m.joined_at.slice(0, 4) }) }}</span>
-              </div>
-            </div>
-          </BaseCard>
-        </li>
-      </ul>
-    </div>
+        <div class="bar">
+          <BaseTabs v-model="type" :items="tabs" :label="t('members.filter')" />
+          <div class="search">
+            <FormField
+              id="search"
+              v-model="q"
+              type="search"
+              :label="t('members.search')"
+              :placeholder="t('members.searchPlaceholder')"
+            />
+          </div>
+        </div>
+
+        <p v-if="failed" role="alert">{{ t('common.error') }}</p>
+        <p v-else-if="loading" role="status">{{ t('common.loading') }}</p>
+        <p v-else-if="!members.length" class="empty">{{ t('members.empty') }}</p>
+        <ul v-else class="grid">
+          <li v-for="m in members" :key="m.id">
+            <MemberCard
+              :name="`${m.first_name} ${m.last_name}`"
+              :type="m.member_type"
+              :position="m.position"
+              :joined-at="m.joined_at"
+            />
+          </li>
+        </ul>
+      </div>
+    </section>
   </div>
 </template>
 
 <style scoped>
-.page {
-  padding-top: var(--space-4);
-  padding-bottom: var(--space-5);
-}
-.list {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
-}
-.member {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-.meta {
+.bar {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
-  align-items: center;
-  font-size: 0.95rem;
+  gap: 14px 20px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 30px;
+}
+.search {
+  flex: 1 1 240px;
+  max-width: 360px;
+}
+.search :deep(.field) {
+  margin-bottom: 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.empty {
+  padding: 40px;
+  text-align: center;
+  font-style: italic;
+  border: 1px dashed var(--color-crimson-accent);
+}
+@media (max-width: 980px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .bar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    margin-bottom: 16px;
+  }
+  .search {
+    max-width: none;
+  }
 }
 </style>

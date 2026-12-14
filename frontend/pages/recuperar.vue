@@ -17,14 +17,32 @@ async function submit() {
 </script>
 
 <template>
-  <form @submit.prevent="submit">
-    <h1>{{ t('recover.title') }}</h1>
-    <p v-if="sent" role="status">{{ t('recover.sent') }}</p>
-    <template v-else>
-      <p>{{ t('recover.lead') }}</p>
-      <FormField id="email" v-model="email" type="email" :label="t('login.email')" required />
-      <p><BaseButton type="submit">{{ t('recover.submit') }}</BaseButton></p>
-    </template>
-    <p><NuxtLink to="/login">{{ t('recover.back') }}</NuxtLink></p>
-  </form>
+  <AuthBox :title="t('recover.title')" :subtitle="sent ? undefined : t('recover.lead')">
+    <p v-if="sent" class="sent" role="status">{{ t('recover.sent') }}</p>
+    <form v-else @submit.prevent="submit">
+      <FormField
+        id="email"
+        v-model="email"
+        type="email"
+        :label="t('login.email')"
+        :placeholder="t('login.emailPlaceholder')"
+        required
+      />
+      <BaseButton type="submit" block>{{ t('recover.submit') }}</BaseButton>
+    </form>
+    <p class="back"><NuxtLink to="/login">{{ t('recover.back') }}</NuxtLink></p>
+  </AuthBox>
 </template>
+
+<style scoped>
+.sent {
+  text-align: center;
+  margin-bottom: 18px;
+}
+.back {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--color-crimson-accent);
+}
+</style>

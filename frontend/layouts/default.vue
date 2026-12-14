@@ -1,19 +1,18 @@
 <template>
-  <div class="shell">
+  <div>
     <AppNav />
-    <main class="shell__main">
+    <main class="main">
       <slot />
     </main>
+    <AppFooter />
   </div>
 </template>
 
 <style scoped>
-.shell__main {
-  min-height: 100vh;
-}
 /* Leave room for the fixed bottom tab bar on mobile */
 @media (max-width: 767px) {
-  .shell__main {
+  .main {
+    min-height: calc(100vh - 60px);
     padding-bottom: 72px;
   }
 }

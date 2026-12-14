@@ -1,41 +1,112 @@
 <script setup lang="ts">
-defineProps<{ kicker?: string; title: string; lead?: string; image?: string }>()
+// Desktop: dark hero with background image. Mobile: compact top bar.
+withDefaults(
+  defineProps<{ kicker?: string; title: string; lead?: string; subtitle?: string; image?: string }>(),
+  { image: '/img/bg-head.jpg' },
+)
 </script>
 
 <template>
-  <header
-    class="hero"
-    :style="image ? { backgroundImage: `linear-gradient(rgba(18,8,7,.78), rgba(18,8,7,.78)), url(${image})` } : undefined"
-  >
-    <div class="container">
-      <p v-if="kicker" class="hero__kicker">{{ kicker }}</p>
-      <h1 class="hero__title">{{ title }}</h1>
-      <p v-if="lead" class="hero__lead">{{ lead }}</p>
+  <div>
+    <header class="hero">
+      <div class="hero__bg" :style="{ backgroundImage: `url(${image})` }" />
+      <div class="hero__in">
+        <div v-if="kicker" class="hero__kicker">{{ kicker }}</div>
+        <h1 class="hero__title">{{ title }}</h1>
+        <p v-if="lead" class="hero__lead">{{ lead }}</p>
+      </div>
+    </header>
+    <div class="mbar">
+      <img src="/img/logo-ocre.png" alt="" width="36" height="36" />
+      <p class="mbar__title">
+        {{ title }}<small>{{ subtitle ?? kicker }}</small>
+      </p>
     </div>
-  </header>
+  </div>
 </template>
 
 <style scoped>
 .hero {
-  background: var(--color-night) center / cover;
+  position: relative;
+  overflow: hidden;
+  background: var(--color-night);
   color: var(--color-ochre);
-  padding: var(--space-5) 0;
+}
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center 40%;
+  opacity: 0.5;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(18, 8, 7, 0.55), rgba(18, 8, 7, 0.92));
+}
+.hero__in {
+  position: relative;
+  z-index: 2;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 64px 32px 56px;
 }
 .hero__kicker {
-  margin: 0 0 var(--space-2);
   font-family: var(--font-title);
-  font-size: 0.75rem;
-  letter-spacing: 0.3em;
+  font-size: 13px;
+  letter-spacing: 0.32em;
   text-transform: uppercase;
-  color: var(--color-ochre-dark);
+  color: var(--color-fire);
 }
 .hero__title {
-  margin: 0 0 var(--space-2);
-  font-size: clamp(1.6rem, 5vw, 2.6rem);
+  font-size: clamp(36px, 5vw, 64px);
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  margin: 14px 0;
 }
 .hero__lead {
-  margin: 0;
   font-style: italic;
-  max-width: 40em;
+  font-size: 21px;
+  max-width: 640px;
+  opacity: 0.92;
+}
+
+.mbar {
+  display: none;
+}
+@media (max-width: 767px) {
+  .hero {
+    display: none;
+  }
+  .mbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    padding: 12px 16px;
+    background: var(--color-night);
+    color: var(--color-ochre);
+    border-bottom: 1px solid rgba(237, 208, 168, 0.18);
+  }
+  .mbar img {
+    flex: none;
+  }
+  .mbar__title {
+    font-family: var(--font-title);
+    font-size: 19px;
+    letter-spacing: 0.08em;
+    line-height: 1.15;
+  }
+  .mbar__title small {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    color: var(--color-ochre-dark);
+  }
 }
 </style>
