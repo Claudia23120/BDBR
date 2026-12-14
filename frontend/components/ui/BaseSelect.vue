@@ -30,16 +30,26 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 }
 .field__label {
   font-family: var(--font-title);
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
+  font-size: 11.5px;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
+  color: var(--color-crimson-accent);
 }
 .field__select {
   min-height: var(--tap-size);
-  padding: 0 var(--space-2);
+  padding: 0 44px 0 12px;
   border: var(--border);
-  background: var(--color-card);
   color: var(--color-ink);
   font: inherit;
+  font-size: 18px;
+  appearance: none;
+  -webkit-appearance: none;
+  /* Own chevron, kept away from the right edge */
+  background-color: var(--color-card);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236d1412' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 12px 8px;
+  cursor: pointer;
 }
 </style>

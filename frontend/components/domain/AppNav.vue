@@ -15,7 +15,7 @@ const fullName = computed(() => `${me.value?.first_name ?? ''} ${me.value?.last_
       <div class="nav__in">
         <NuxtLink class="nav__brand" to="/">
           <img src="/img/logo-ocre.png" alt="" width="40" height="40" />
-          <span>BDBR<small>{{ t('app.tagline') }}</small></span>
+          <span>BDBR</span>
         </NuxtLink>
         <ul class="nav__links">
           <li v-for="item in links" :key="item.key">

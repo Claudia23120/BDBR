@@ -214,13 +214,14 @@ const buttonLabel = computed(() => {
                 {{ event.attendee_count }}
                 <small>{{ t(isMeeting ? 'events.confirmedCount' : 'events.signedUpCount') }}</small>
               </div>
-              <p class="hint">
+              <p v-if="locked || isMeeting" class="hint">
                 {{
                   locked
                     ? t(event.status === 'cancelled' ? 'events.lockedCancelled' : 'events.lockedPast')
-                    : t(isMeeting ? 'events.confirmHint' : 'events.noLimit')
+                    : t('events.confirmHint')
                 }}
               </p>
+              <div v-else class="gap-btn" />
               <BaseButton
                 :variant="event.me_attending ? 'ghost' : 'fire'"
                 block
@@ -464,6 +465,9 @@ const buttonLabel = computed(() => {
   margin: 10px 0 18px;
   font-style: italic;
   color: var(--color-ink-soft);
+}
+.gap-btn {
+  height: 18px;
 }
 .err {
   margin-top: 8px;
