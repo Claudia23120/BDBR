@@ -6,6 +6,9 @@ const { t } = useI18n()
 const api = useApi()
 const route = useRoute()
 const { isAdmin } = useAuth()
+const fileTools = useFiles()
+const queued = ref<File[]>([])
+const queueErrors = ref<string[]>([])
 
 // Only the junta creates or edits; the API enforces it too.
 if (!isAdmin.value) await navigateTo('/bolos')
@@ -35,6 +38,7 @@ const titulars = ref<Person[]>([])
 const pickResponsible = ref('')
 
 onMounted(async () => {
+  fileTools.loadRules()
   titulars.value = await api<Person[]>('/members', { query: { member_type: 'titular' } }).catch(() => [])
   if (!editId.value) return
   const event = await api<EventDetail>(`/events/${editId.value}`).catch(() => null)
@@ -104,6 +108,15 @@ const preview = computed(() => {
   }
 })
 
+function queueFiles(picked: File[]) {
+  queueErrors.value = []
+  for (const file of picked) {
+    const problem = fileTools.rules.value ? fileProblem(file, fileTools.rules.value) : null
+    if (problem) queueErrors.value.push(t(`files.error.${problem}`, { name: file.name }))
+    else queued.value.push(file)
+  }
+}
+
 async function submit() {
   busy.value = true
   failed.value = false
@@ -125,7 +138,12 @@ async function submit() {
     const saved = editId.value
       ? await api<EventDetail>(`/events/${editId.value}`, { method: 'PATCH', body })
       : await api<EventDetail>('/events', { method: 'POST', body: { ...body, kind: kind.value, notify: notify.value } })
-    await navigateTo(eventPath(saved))
+    // The event exists now, so the files can be uploaded against its id
+    let someFailed = false
+    for (const file of queued.value) {
+      if (await fileTools.upload(saved.id, file)) someFailed = true
+    }
+    await navigateTo({ path: eventPath(saved), query: someFailed ? { files: 'failed' } : {} })
   } catch {
     failed.value = true
   } finally {
@@ -228,7 +246,7 @@ async function submit() {
               </BaseCard>
             </template>
 
-            <BaseCard v-else>
+            <BaseCard v-if="!isBolo">
               <div class="num">{{ t('create.meeting') }}</div>
               <h3 class="title-s">{{ t('create.meetingTitle') }}</h3>
               <div class="grid2">
@@ -238,6 +256,21 @@ async function submit() {
                   <FormField id="agenda" v-model="form.agenda" multiline :label="t('create.agenda')" :placeholder="t('create.agendaPlaceholder')" />
                 </div>
               </div>
+            </BaseCard>
+
+            <BaseCard>
+              <div class="num">{{ t('files.label') }}</div>
+              <h3 class="title-s">{{ t('files.title') }}</h3>
+              <FileDropzone :rules="fileTools.rules.value" @pick="queueFiles" />
+              <p v-for="e in queueErrors" :key="e" role="alert" class="note-italic">{{ e }}</p>
+              <p v-if="!queued.length" class="note-italic">{{ t('files.queueEmpty') }}</p>
+              <ul class="queue">
+                <li v-for="(file, i) in queued" :key="file.name + i">
+                  <span class="qic">{{ extLabel(file.name) }}</span>
+                  <span class="qnm"><b>{{ file.name }}</b><br /><small>{{ formatSize(file.size) }}</small></span>
+                  <button type="button" :aria-label="t('files.removeFromQueue', { name: file.name })" @click="queued.splice(i, 1)">×</button>
+                </li>
+              </ul>
             </BaseCard>
           </div>
 
@@ -363,6 +396,45 @@ async function submit() {
 }
 .mapnote {
   margin-top: 10px;
+}
+.queue li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  background: var(--color-linen);
+  border: 1px solid var(--color-ochre-dark);
+}
+.qic {
+  flex: none;
+  width: 38px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-title);
+  font-size: 10px;
+  color: var(--color-crimson);
+  background: var(--color-linen-dark);
+  border: var(--border);
+}
+.qnm {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+.qnm small {
+  font-size: 14.5px;
+  color: var(--color-muted);
+}
+.queue button {
+  width: 44px;
+  height: 44px;
+  border: var(--border);
+  background: transparent;
+  color: var(--color-crimson-accent);
+  font-size: 20px;
+  cursor: pointer;
 }
 .pv {
   display: flex;

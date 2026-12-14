@@ -285,5 +285,29 @@
     "empty": "Cap bolo ni reunió aquest mes.",
     "addMonth": "Afegeix el mes al calendari del telèfon",
     "seeAll": "Veure tots els bolos"
+  },
+  "files": {
+    "label": "Documents",
+    "title": "Arxius",
+    "titleBolo": "Arxius del bolo",
+    "titleMeeting": "Arxius de la reunió",
+    "upload": "Puja un arxiu",
+    "hint": "PDF, Word, Excel, PowerPoint o imatges · fins a {size} MB per arxiu",
+    "hintShort": "PDF, Word, Excel, PowerPoint o imatges",
+    "uploading": "Pujant arxius…",
+    "none": "Encara no hi ha cap arxiu.",
+    "uploadedBy": "Pujat per {name}",
+    "download": "Baixa",
+    "remove": "Esborra {name}",
+    "queueEmpty": "Encara no has triat cap arxiu. Es pujaran en desar.",
+    "removeFromQueue": "Treu {name}",
+    "someFailed": "Alguns arxius no s'han pogut pujar. Torna-ho a provar des d'aquí.",
+    "error": {
+      "type": "{name}: aquest tipus d'arxiu no està permès.",
+      "size": "{name}: l'arxiu és massa gran.",
+      "empty": "{name}: l'arxiu està buit.",
+      "upload": "{name}: no s'ha pogut pujar. Torna-ho a provar.",
+      "storage": "L'emmagatzematge d'arxius encara no està configurat."
+    }
   }
 }

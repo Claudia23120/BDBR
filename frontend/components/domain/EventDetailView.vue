@@ -6,6 +6,7 @@ const api = useApi()
 const route = useRoute()
 const download = useDownload()
 const { isAdmin, me } = useAuth()
+const files = useFiles()
 
 const id = computed(() => String(route.params.id))
 const event = ref<EventDetail | null>(null)
@@ -25,6 +26,9 @@ async function load() {
   }
 }
 onMounted(load)
+onMounted(() => {
+  if (isAdmin.value) files.loadRules()
+})
 
 const isMeeting = computed(() => event.value?.kind === 'meeting')
 const locked = computed(() => !!event.value && (event.value.is_past || event.value.status === 'cancelled'))
@@ -59,6 +63,28 @@ async function remove() {
   })
 }
 const downloadIcs = () => download(`/events/${id.value}/ics`)
+
+// --- documents ---
+const uploading = ref(false)
+const uploadFailures = ref<UploadFailure[]>([])
+const uploadWarning = computed(() => route.query.files === 'failed')
+
+async function pickFiles(picked: File[]) {
+  uploading.value = true
+  uploadFailures.value = []
+  for (const file of picked) {
+    const reason = await files.upload(id.value, file)
+    if (reason) uploadFailures.value.push({ name: file.name, reason })
+  }
+  uploading.value = false
+  await load()
+}
+const removeFile = (fileId: string) =>
+  run(async () => {
+    await api(`/events/${id.value}/files/${fileId}`, { method: 'DELETE' })
+    await load()
+  })
+const failureText = (f: UploadFailure) => t(`files.error.${f.reason}`, { name: f.name })
 
 // --- admin: correct the attendee list ---
 const members = ref<Person[]>([])
@@ -183,6 +209,44 @@ const buttonLabel = computed(() => {
               <ul class="tl">
                 <li v-for="(item, i) in event.schedule" :key="i">
                   <b>{{ hhmm(item.time) }}</b>{{ item.text }}
+                </li>
+              </ul>
+            </div>
+
+            <div v-if="event.files.length || isAdmin" class="blk">
+              <div class="num">{{ t('files.label') }}</div>
+              <h2 class="title-section">{{ t(isMeeting ? 'files.titleMeeting' : 'files.titleBolo') }}</h2>
+              <template v-if="isAdmin">
+                <FileDropzone :rules="files.rules.value" @pick="pickFiles" />
+                <p v-if="uploading" role="status" class="note-italic">{{ t('files.uploading') }}</p>
+                <p v-if="uploadWarning" role="alert" class="note-italic">{{ t('files.someFailed') }}</p>
+                <p v-for="f in uploadFailures" :key="f.name" role="alert" class="note-italic">
+                  {{ failureText(f) }}
+                </p>
+              </template>
+              <p v-if="!event.files.length" class="note-italic">{{ t('files.none') }}</p>
+              <ul class="files">
+                <li v-for="f in event.files" :key="f.id">
+                  <span class="ic">{{ extLabel(f.filename) }}</span>
+                  <span class="nm">
+                    <b>{{ f.filename }}</b>
+                    <span>
+                      {{ formatSize(f.size_bytes) }}
+                      <template v-if="f.uploaded_by_name"> · {{ t('files.uploadedBy', { name: f.uploaded_by_name }) }}</template>
+                    </span>
+                  </span>
+                  <BaseButton variant="ghost" size="sm" @click="files.downloadFile(event.id, f.id)">
+                    {{ t('files.download') }}
+                  </BaseButton>
+                  <button
+                    v-if="isAdmin"
+                    class="frm"
+                    type="button"
+                    :aria-label="t('files.remove', { name: f.filename })"
+                    @click="removeFile(f.id)"
+                  >
+                    ×
+                  </button>
                 </li>
               </ul>
             </div>
@@ -419,6 +483,52 @@ const buttonLabel = computed(() => {
   font-size: 20px;
   letter-spacing: 0.06em;
   color: var(--color-crimson);
+}
+.files li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  background: var(--color-card);
+  border: 1px solid var(--color-ochre-dark);
+}
+.files .ic {
+  flex: none;
+  width: 38px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-title);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--color-crimson);
+  background: var(--color-linen-dark);
+  border: var(--border);
+}
+.files .nm {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.files .nm b {
+  display: block;
+  font-weight: 600;
+  word-break: break-word;
+}
+.files .nm span {
+  font-size: 14.5px;
+  color: var(--color-muted);
+}
+.frm {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: var(--border);
+  background: transparent;
+  color: var(--color-crimson-accent);
+  font-size: 20px;
+  cursor: pointer;
 }
 .mapbox {
   border: var(--border);

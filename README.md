@@ -22,6 +22,28 @@ make dev               # frontend http://localhost:3000 · backend http://localh
 | `make stop`  | Atura-ho tot                                        |
 | `make test`  | Tests de backend i frontend dins dels contenidors   |
 
+## Arxius (Cloudflare R2)
+
+Els arxius dels bolos i reunions es pugen directament del navegador a R2 amb URLs prefirmades; les claus mai surten del backend.
+
+1. A Cloudflare → R2, crea un **bucket** privat (no activis l'accés públic).
+2. A *R2 → Manage API tokens* crea un token amb permís **Object Read & Write** limitat a aquest bucket. Et dóna l'*Access Key ID* i el *Secret Access Key*.
+3. Omple al `.env`: `R2_ENDPOINT` (`https://<account_id>.r2.cloudflarestorage.com`, l'ID de compte és a la pàgina d'R2), `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` i `R2_BUCKET`.
+4. Al bucket → *Settings → CORS policy* afegeix (canvia l'origen pel domini real en producció):
+
+```json
+[
+  {
+    "AllowedOrigins": ["http://localhost:3000"],
+    "AllowedMethods": ["PUT"],
+    "AllowedHeaders": ["Content-Type"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+Tipus permesos i mida màxima: `UPLOAD_ALLOWED_EXTENSIONS` i `UPLOAD_MAX_SIZE_MB`. El backend valida extensió, tipus MIME, mida i la capçalera real de l'arxiu.
+
 ## Tests sense Docker
 
 ```bash

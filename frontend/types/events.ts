@@ -26,6 +26,15 @@ export interface Attendee extends Person {
   member_type: 'titular' | 'supporter'
 }
 
+export interface EventFile {
+  id: string
+  filename: string
+  size_bytes: number
+  content_type: string
+  uploaded_by_name: string | null
+  created_at: string
+}
+
 export interface EventDetail extends EventSummary {
   meeting_point: string | null
   agenda: string[]
@@ -34,6 +43,7 @@ export interface EventDetail extends EventSummary {
   responsibles: Person[]
   schedule: { time: string; text: string }[]
   attendees: Attendee[]
+  files: EventFile[]
 }
 
 export const eventPath = (event: Pick<EventSummary, 'id' | 'kind'>) =>
