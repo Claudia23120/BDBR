@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     r2_region: str = "auto"
     r2_presign_expires_seconds: int = Field(default=300, ge=30, le=3600)
 
+    resend_api_key: str = ""
+    email_from: str = ""
+    email_logo_url: str = ""
+
     upload_max_size_mb: int = Field(default=25, ge=1)
     upload_allowed_extensions: str = (
         "pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,webp,gif,heic"
@@ -43,6 +47,10 @@ class Settings(BaseSettings):
     def upload_extensions(self) -> list[str]:
         raw = self.upload_allowed_extensions.split(",")
         return [e.strip().lower().lstrip(".") for e in raw if e.strip()]
+
+    @property
+    def email_configured(self) -> bool:
+        return bool(self.resend_api_key and self.email_from)
 
     @property
     def storage_endpoint_url(self) -> str:

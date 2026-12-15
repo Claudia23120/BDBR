@@ -22,6 +22,15 @@ make dev               # frontend http://localhost:3000 · backend http://localh
 | `make stop`  | Atura-ho tot                                        |
 | `make test`  | Tests de backend i frontend dins dels contenidors   |
 
+## Correus (Resend)
+
+El backend envia correus amb Resend quan es crea un bolo o una reunió (si l'interruptor «Avisar la colla per correu» està activat) i quan canvia o es cancel·la un bolo (només als apuntats). Cada persona rep el seu correu: ningú veu l'adreça dels altres. Cadascú pot desactivar-los des del perfil. L'enviament és en segon pla: si Resend no està configurat o falla, crear el bolo funciona igualment.
+
+1. Crea un compte a resend.com i una **API key** (*API Keys*).
+2. Verifica el domini des del qual enviaràs (*Domains*; afegeix els registres DNS que et demana). Per fer proves sense domini, Resend permet l'remitent `onboarding@resend.dev`, però només envia a l'adreça del teu compte.
+3. Al `.env`: `RESEND_API_KEY`, `EMAIL_FROM` (p. ex. `Ball de Diables Revenedors <avisos@el-teu-domini.cat>`) i `EMAIL_LOGO_URL`: una **URL pública https** del logo en PNG (els clients de correu no poden veure `localhost`).
+4. Per a la invitació i la recuperació de contrasenya, mira `emails/LLEGEIX-ME.md`.
+
 ## Arxius (Cloudflare R2)
 
 Els arxius dels bolos i reunions es pugen directament del navegador a R2 amb URLs prefirmades; les claus mai surten del backend.

@@ -3,7 +3,7 @@ import uuid
 from datetime import date
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -23,12 +23,15 @@ from app.schemas.events import (
     PersonOut,
     ScheduleItem,
 )
+from app.services.email import EmailSender, get_email_sender
 from app.services.ics import build_calendar
+from app.services.notifications import event_changed_messages, event_created_messages, snapshot
 from app.services.storage import Storage, get_optional_storage
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["events"])
 Db = Annotated[Session, Depends(get_db)]
+Sender = Annotated[EmailSender, Depends(get_email_sender)]
 
 
 # --- helpers ---------------------------------------------------------------------------------
@@ -226,7 +229,9 @@ def _ics_response(body: str, filename: str) -> Response:
 
 
 @router.post("/events", response_model=EventDetail, status_code=status.HTTP_201_CREATED)
-def create_event(body: EventCreate, admin: AdminUser, db: Db):
+def create_event(
+    body: EventCreate, admin: AdminUser, db: Db, background: BackgroundTasks, sender: Sender
+):
     is_bolo = body.kind == "bolo"
     event = Event(
         kind=body.kind,
@@ -248,12 +253,23 @@ def create_event(body: EventCreate, admin: AdminUser, db: Db):
         _set_schedule(event, body.schedule)
     db.add(event)
     db.commit()
+    if body.notify:
+        # Built now (cheap), sent after the response so creating never waits on the mail provider
+        background.add_task(sender.send, event_created_messages(db, event))
     return _detail(db, event, admin.id)
 
 
 @router.patch("/events/{event_id}", response_model=EventDetail)
-def update_event(event_id: uuid.UUID, body: EventUpdate, admin: AdminUser, db: Db):
+def update_event(
+    event_id: uuid.UUID,
+    body: EventUpdate,
+    admin: AdminUser,
+    db: Db,
+    background: BackgroundTasks,
+    sender: Sender,
+):
     event = _get_event(db, event_id)
+    before = snapshot(event)
     changes = body.model_dump(exclude_unset=True)
     responsible_ids = changes.pop("responsible_ids", None)
     schedule = changes.pop("schedule", None)
@@ -280,6 +296,8 @@ def update_event(event_id: uuid.UUID, body: EventUpdate, admin: AdminUser, db: D
     if is_bolo and schedule is not None:
         _set_schedule(event, [ScheduleItem(**item) for item in schedule])
     db.commit()
+    if snapshot(event) != before:
+        background.add_task(sender.send, event_changed_messages(db, event))
     return _detail(db, event, admin.id)
 
 

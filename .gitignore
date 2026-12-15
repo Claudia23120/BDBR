@@ -22,3 +22,6 @@ coverage/
 .DS_Store
 .idea/
 .vscode/
+
+# Generated email files with the real logo URL
+emails/dist/

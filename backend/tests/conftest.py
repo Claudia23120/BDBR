@@ -11,9 +11,10 @@ from app.core import auth, clock
 from app.db import Base, get_db
 from app.main import app
 from app.models import Profile
+from app.services.email import get_email_sender
 from app.services.storage import get_optional_storage, get_storage
 from app.services.supabase_admin import get_supabase_admin
-from tests.helpers import SIGNING_KEY, FakeStorage, FakeSupabaseAdmin, add_profile
+from tests.helpers import SIGNING_KEY, FakeMailbox, FakeStorage, FakeSupabaseAdmin, add_profile
 
 
 @pytest.fixture
@@ -37,7 +38,12 @@ def storage() -> FakeStorage:
 
 
 @pytest.fixture
-def client(db, fake_auth, storage, monkeypatch) -> TestClient:
+def mailbox() -> FakeMailbox:
+    return FakeMailbox()
+
+
+@pytest.fixture
+def client(db, fake_auth, storage, mailbox, monkeypatch) -> TestClient:
     fake_jwks = SimpleNamespace(
         get_signing_key_from_jwt=lambda _token: SimpleNamespace(key=SIGNING_KEY.public_key())
     )
@@ -45,6 +51,7 @@ def client(db, fake_auth, storage, monkeypatch) -> TestClient:
     app.dependency_overrides[get_db] = lambda: db
     app.dependency_overrides[get_supabase_admin] = lambda: fake_auth
     app.dependency_overrides[get_storage] = lambda: storage
+    app.dependency_overrides[get_email_sender] = lambda: mailbox
     app.dependency_overrides[get_optional_storage] = lambda: storage
     yield TestClient(app)
     app.dependency_overrides.clear()

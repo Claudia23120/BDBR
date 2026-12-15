@@ -101,3 +101,16 @@ class FakeStorage:
     def delete(self, key: str) -> None:
         self.deleted.append(key)
         self.objects.pop(key, None)
+
+
+class FakeMailbox:
+    """Stands in for Resend: records every message that would have been sent."""
+
+    def __init__(self) -> None:
+        self.sent: list = []
+
+    def send(self, messages) -> None:
+        self.sent.extend(messages)
+
+    def to(self) -> list[str]:
+        return sorted(m.to for m in self.sent)
