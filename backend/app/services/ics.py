@@ -5,7 +5,6 @@ from zoneinfo import ZoneInfo
 from app.core.settings import APP_TIMEZONE, get_settings
 from app.models import Event
 
-_TZ = ZoneInfo(APP_TIMEZONE)
 _DEFAULT_DURATION = timedelta(hours=1)
 
 
@@ -32,8 +31,13 @@ def _fold(line: str) -> list[str]:
     return [out[0], *(" " + part for part in out[1:])]
 
 
+def _tz() -> ZoneInfo:
+    # Looked up when needed, never at import: a missing time zone must not stop the app starting
+    return ZoneInfo(APP_TIMEZONE)
+
+
 def _utc(day: date, at) -> str:
-    local = datetime.combine(day, at, tzinfo=_TZ)
+    local = datetime.combine(day, at, tzinfo=_tz())
     return local.astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
 
 
@@ -41,9 +45,9 @@ def _event_lines(event: Event) -> list[str]:
     settings = get_settings()
     lines = ["BEGIN:VEVENT", f"UID:{event.id}@bdbr", f"DTSTAMP:{datetime.now(UTC):%Y%m%dT%H%M%SZ}"]
     if event.start_time:
-        start = datetime.combine(event.event_date, event.start_time, tzinfo=_TZ)
+        start = datetime.combine(event.event_date, event.start_time, tzinfo=_tz())
         end = (
-            datetime.combine(event.event_date, event.end_time, tzinfo=_TZ)
+            datetime.combine(event.event_date, event.end_time, tzinfo=_tz())
             if event.end_time and event.end_time > event.start_time
             else start + _DEFAULT_DURATION
         )
