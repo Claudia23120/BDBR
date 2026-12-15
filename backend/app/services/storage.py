@@ -26,7 +26,7 @@ class Storage:
         self._expires = settings.r2_presign_expires_seconds
         self._client = boto3.client(
             "s3",
-            endpoint_url=settings.r2_endpoint,
+            endpoint_url=settings.storage_endpoint_url,
             aws_access_key_id=settings.r2_access_key_id,
             aws_secret_access_key=settings.r2_secret_access_key,
             region_name=settings.r2_region,

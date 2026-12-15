@@ -42,3 +42,28 @@ def test_presigned_get_forces_a_download_with_the_original_name(s3_env):
     disposition = parse_qs(urlparse(url).query)["response-content-disposition"][0]
     assert disposition.startswith("attachment;")
     assert "Recorregut%20G%C3%B2tic.pdf" in disposition
+
+
+def test_endpoint_without_scheme_still_works(s3_env, monkeypatch):
+    # Backblaze shows its endpoint as "s3.<region>.backblazeb2.com", with no https://
+    monkeypatch.setenv("R2_ENDPOINT", "s3.eu-central-003.backblazeb2.com")
+    get_settings.cache_clear()
+    assert get_settings().storage_endpoint_url == "https://s3.eu-central-003.backblazeb2.com"
+    url = Storage().presign_put("events/a/b", "application/pdf", 10)
+    assert urlparse(url).netloc == "s3.eu-central-003.backblazeb2.com"
+
+
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        ("https://x.r2.cloudflarestorage.com/", "https://x.r2.cloudflarestorage.com"),
+        ("  s3.example.com ", "https://s3.example.com"),
+        ("http://localhost:9000", "http://localhost:9000"),
+        ("", ""),
+    ],
+)
+def test_endpoint_normalisation(monkeypatch, raw, expected):
+    monkeypatch.setenv("R2_ENDPOINT", raw)
+    get_settings.cache_clear()
+    assert get_settings().storage_endpoint_url == expected
+    get_settings.cache_clear()

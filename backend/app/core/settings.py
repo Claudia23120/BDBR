@@ -45,6 +45,12 @@ class Settings(BaseSettings):
         return [e.strip().lower().lstrip(".") for e in raw if e.strip()]
 
     @property
+    def storage_endpoint_url(self) -> str:
+        """The endpoint with a scheme: providers like Backblaze show it without "https://"."""
+        endpoint = self.r2_endpoint.strip().rstrip("/")
+        return endpoint if "://" in endpoint or not endpoint else f"https://{endpoint}"
+
+    @property
     def storage_configured(self) -> bool:
         return all(
             (self.r2_endpoint, self.r2_access_key_id, self.r2_secret_access_key, self.r2_bucket)
