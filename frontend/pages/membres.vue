@@ -200,6 +200,8 @@ onMounted(load)
     margin-bottom: 16px;
   }
   .search {
+    /* In a column the flex-basis would become a 240px height: size it by content */
+    flex: none;
     max-width: none;
   }
 }
