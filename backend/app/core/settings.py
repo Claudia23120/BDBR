@@ -32,7 +32,6 @@ class Settings(BaseSettings):
 
     resend_api_key: str = ""
     email_from: str = ""
-    email_logo_url: str = ""
 
     upload_max_size_mb: int = Field(default=25, ge=1)
     upload_allowed_extensions: str = (
@@ -47,6 +46,11 @@ class Settings(BaseSettings):
     def upload_extensions(self) -> list[str]:
         raw = self.upload_allowed_extensions.split(",")
         return [e.strip().lower().lstrip(".") for e in raw if e.strip()]
+
+    @property
+    def email_logo_url(self) -> str:
+        """Logo for the emails: the PNG the frontend already serves (public once deployed)."""
+        return f"{self.frontend_url.rstrip('/')}/img/logo-ocre.png"
 
     @property
     def email_configured(self) -> bool:

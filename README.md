@@ -28,7 +28,7 @@ El backend envia correus amb Resend quan es crea un bolo o una reunió (si l'int
 
 1. Crea un compte a resend.com i una **API key** (*API Keys*).
 2. Verifica el domini des del qual enviaràs (*Domains*; afegeix els registres DNS que et demana). Per fer proves sense domini, Resend permet l'remitent `onboarding@resend.dev`, però només envia a l'adreça del teu compte.
-3. Al `.env`: `RESEND_API_KEY`, `EMAIL_FROM` (p. ex. `Ball de Diables Revenedors <avisos@el-teu-domini.cat>`) i `EMAIL_LOGO_URL`: una **URL pública https** del logo en PNG (els clients de correu no poden veure `localhost`).
+3. Al `.env`: `RESEND_API_KEY` i `EMAIL_FROM` (p. ex. `Ball de Diables Revenedors <avisos@el-teu-domini.cat>`). El logo dels correus és `<FRONTEND_URL>/img/logo-ocre.png`: només es veurà als clients de correu quan `FRONTEND_URL` sigui una adreça pública (amb `localhost` els correus arriben, però sense imatge).
 4. Per a la invitació i la recuperació de contrasenya, mira `emails/LLEGEIX-ME.md`.
 
 ## Arxius (Cloudflare R2)

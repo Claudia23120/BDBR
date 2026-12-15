@@ -159,3 +159,12 @@ def test_meeting_changes_do_not_email(client, admin, member, db, mailbox):
 def test_catalan_long_dates():
     assert long_date(date(2027, 2, 13)) == "Dissabte, 13 de febrer de 2027"
     assert long_date(date(2027, 4, 10)) == "Dissabte, 10 d'abril de 2027"
+
+
+def test_logo_url_comes_from_the_frontend_address(monkeypatch):
+    from app.core.settings import get_settings
+
+    monkeypatch.setenv("FRONTEND_URL", "https://intranet.example.org/")
+    get_settings.cache_clear()
+    assert get_settings().email_logo_url == "https://intranet.example.org/img/logo-ocre.png"
+    get_settings.cache_clear()
