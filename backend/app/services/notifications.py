@@ -110,7 +110,7 @@ def event_created_pushes(db: Session, event: Event) -> list[PushMessage]:
     body = f"{long_date(event.event_date)} · {event.location or TBC}"
     return [
         PushMessage(p.id, f"{label}: {event.title}", body, _event_path(event))
-        for p in _recipients(db, preference="notify_bolos" if is_bolo else "notify_meetings")
+        for p in _recipients(db, preference="push_bolos" if is_bolo else "push_meetings")
     ]
 
 
@@ -122,7 +122,7 @@ def event_changed_pushes(db: Session, event: Event) -> list[PushMessage]:
     body = long_date(event.event_date)
     return [
         PushMessage(p.id, title, body, _event_path(event))
-        for p in _recipients(db, preference="notify_bolos", only_attending=event)
+        for p in _recipients(db, preference="push_bolos", only_attending=event)
     ]
 
 
@@ -133,7 +133,7 @@ def rehearsal_cancelled_pushes(db: Session, rehearsal: Rehearsal) -> list[PushMe
         .where(
             RehearsalSignup.rehearsal_id == rehearsal.id,
             Profile.is_active.is_(True),
-            Profile.notify_rehearsals.is_(True),
+            Profile.push_rehearsals.is_(True),
         )
     )
     body = f"{long_date(rehearsal.rehearsal_date)} · {hhmm(rehearsal.start_time)}"

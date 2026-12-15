@@ -186,7 +186,6 @@ const buttonLabel = computed(() => {
 
             <div v-if="event.description" class="blk">
               <div class="num">{{ t('events.description') }}</div>
-              <h2 class="title-section">{{ t(isMeeting ? 'events.aboutMeeting' : 'events.aboutBolo') }}</h2>
               <p class="prose">{{ event.description }}</p>
             </div>
 
@@ -210,7 +209,6 @@ const buttonLabel = computed(() => {
 
             <div v-if="event.files.length || isAdmin" class="blk">
               <div class="num">{{ t('files.label') }}</div>
-              <h2 class="title-section">{{ t(isMeeting ? 'files.titleMeeting' : 'files.titleBolo') }}</h2>
               <template v-if="isAdmin">
                 <FileDropzone :rules="files.rules.value" @pick="pickFiles" />
                 <p v-if="uploading" role="status" class="note-italic">{{ t('files.uploading') }}</p>
@@ -248,7 +246,6 @@ const buttonLabel = computed(() => {
 
             <div class="blk">
               <div class="num">{{ t('comments.label') }}</div>
-              <h2 class="title-section">{{ t('comments.title') }}</h2>
               <EventComments :event-id="event.id" />
             </div>
           </div>
@@ -364,6 +361,11 @@ const buttonLabel = computed(() => {
 }
 .blk {
   margin-bottom: 44px;
+}
+/* The sections without a big title lean on their label, so it is a bit larger */
+.blk .num {
+  margin-bottom: 18px;
+  font-size: 16px;
 }
 .adm {
   display: flex;
@@ -596,6 +598,10 @@ const buttonLabel = computed(() => {
   margin-top: 20px;
 }
 @media (max-width: 767px) {
+  .blk .num {
+    margin-bottom: 12px;
+    font-size: 13.5px;
+  }
   .cols {
     gap: 0;
   }

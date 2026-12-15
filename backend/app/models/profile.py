@@ -38,6 +38,10 @@ class Profile(Base):
     notify_bolos: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     notify_meetings: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     notify_rehearsals: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    # Same three topics, but as a notification on the member's devices
+    push_bolos: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    push_meetings: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    push_rehearsals: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     @property

@@ -92,11 +92,38 @@ def test_reminders_also_go_out_as_push_to_the_same_people(db):
     mailbox, pushbox = FakeMailbox(), FakePush()
     day = add_rehearsal(db, TOMORROW)
     anna = add_profile(db, "Anna")
-    quiet = add_profile(db, "Quiet", notify_rehearsals=False)
+    quiet = add_profile(db, "Quiet", push_rehearsals=False)
     sign(db, day, anna)
     sign(db, day, quiet)
-    assert send_rehearsal_reminders(db, mailbox, TODAY, pushbox) == 1
+    assert send_rehearsal_reminders(db, mailbox, TODAY, pushbox) == 2  # both are emailed
     assert pushbox.users() == [str(anna.id)] and pushbox.sent[0].title == "Demà tens assaig"
     # a second run repeats nothing
     send_rehearsal_reminders(db, mailbox, TODAY, pushbox)
     assert len(pushbox.sent) == 1
+
+
+def test_a_member_with_only_one_channel_on_gets_only_that_one_exactly_once(db):
+    from tests.helpers import FakePush
+
+    mailbox, pushbox = FakeMailbox(), FakePush()
+    day = add_rehearsal(db, TOMORROW)
+    push_only = add_profile(db, "PushOnly", notify_rehearsals=False)
+    email_only = add_profile(db, "EmailOnly", push_rehearsals=False)
+    sign(db, day, push_only)
+    sign(db, day, email_only)
+    for _ in range(2):
+        send_rehearsal_reminders(db, mailbox, TODAY, pushbox)
+    assert mailbox.to() == [email_only.email]
+    assert pushbox.users() == [str(push_only.id)]
+
+
+def test_reminders_without_a_push_sender_do_not_use_up_the_push(db):
+    from tests.helpers import FakePush
+
+    day = add_rehearsal(db, TOMORROW)
+    anna = add_profile(db, "Anna")
+    sign(db, day, anna)
+    send_rehearsal_reminders(db, FakeMailbox(), TODAY)  # push not available this time
+    pushbox = FakePush()
+    send_rehearsal_reminders(db, FakeMailbox(), TODAY, pushbox)
+    assert pushbox.users() == [str(anna.id)]

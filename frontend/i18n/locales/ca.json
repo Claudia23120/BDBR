@@ -122,6 +122,11 @@
     "notifications": "Notificacions",
     "notifyBolos": "Avisa'm quan es crea o canvia un bolo",
     "notifyMeetings": "Avisa'm quan es crea una reunió",
+    "byEmail": "Per correu",
+    "byDevice": "Notificacions al mòbil o a l'ordinador",
+    "pushBolos": "Avisa'm quan es crea, canvia o cancel·la un bolo",
+    "pushMeetings": "Avisa'm quan es crea una reunió",
+    "pushRehearsals": "Recordatori d'assaig i avís si es cancel·la",
     "notifyRehearsals": "Recordatori el dia abans d'un assaig on m'he apuntat",
     "since": "Membre de la colla des de {year}",
     "logout": "Surt",
@@ -170,8 +175,8 @@
     "showInactive": "Mostra els membres de baixa"
   },
   "push": {
-    "toggle": "Rep els avisos com a notificació en aquest dispositiu",
-    "hint": "Són els mateixos avisos de dalt, però al mòbil o a l'ordinador, sense obrir el correu. Cal activar-ho a cada dispositiu.",
+    "toggle": "Activa les notificacions en aquest dispositiu",
+    "hint": "Cal activar-ho a cada dispositiu (mòbil, ordinador). Les opcions de sota valen per a tots.",
     "needsInstall": "Per rebre notificacions a l'iPhone o l'iPad, afegeix aquesta web a la pantalla d'inici (Comparteix → Afegeix a la pantalla d'inici) i obre-la des d'allà.",
     "unsupported": "Aquest navegador no admet notificacions.",
     "blocked": "Has bloquejat les notificacions d'aquesta web. Per activar-les, permet-les als ajustos del navegador.",
@@ -179,7 +184,6 @@
   },
   "comments": {
     "label": "Comentaris",
-    "title": "Què en dieu?",
     "none": "Encara no hi ha cap comentari.",
     "write": "Afegeix un comentari",
     "placeholder": "Escriu aquí el teu comentari…",
@@ -227,8 +231,6 @@
     "meetingPoint": "Punt de trobada",
     "responsibles": "Responsables",
     "description": "Descripció",
-    "aboutBolo": "Sobre el bolo",
-    "aboutMeeting": "Sobre la reunió",
     "agendaPoints": "Ordre del dia",
     "whatWeDiscuss": "Què tractarem",
     "schedule": "Horari",
@@ -321,8 +323,6 @@
   "files": {
     "label": "Documents",
     "title": "Arxius",
-    "titleBolo": "Arxius del bolo",
-    "titleMeeting": "Arxius de la reunió",
     "upload": "Puja un arxiu",
     "hint": "PDF, Word, Excel, PowerPoint o imatges · fins a {size} MB per arxiu",
     "hintShort": "PDF, Word, Excel, PowerPoint o imatges",

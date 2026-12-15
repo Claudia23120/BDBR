@@ -37,7 +37,7 @@ Cada dia a les 18:00 (hora de Barcelona) el backend envia, a qui estigui apuntat
 
 ## Notificacions push
 
-Els mateixos avisos dels correus (bolo o reunió nous, canvis i cancel·lacions de bolo, recordatori d'assaig) i la cancel·lació d'un assaig arriben també com a notificació al mòbil o a l'ordinador, sense serveis de tercers (Web Push estàndard). Respecten els mateixos interruptors del perfil, i cada persona les activa a cada dispositiu des del perfil.
+Els mateixos avisos dels correus (bolo o reunió nous, canvis i cancel·lacions de bolo, recordatori d'assaig) i la cancel·lació d'un assaig arriben també com a notificació al mòbil o a l'ordinador, sense serveis de tercers (Web Push estàndard). Cada persona tria al perfil, per separat dels correus, quins vol rebre com a notificació, i les activa a cada dispositiu.
 
 1. Genera les claus una sola vegada: `docker compose exec backend python -m app.scripts.generate_vapid_keys`.
 2. Posa `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` i `VAPID_SUBJECT` (un `mailto:` de contacte) al `.env` i a Vercel. No les canviïs mai més: invalidarien tots els dispositius ja apuntats.

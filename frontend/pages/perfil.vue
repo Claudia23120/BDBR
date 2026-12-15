@@ -69,6 +69,11 @@ const notifications = [
   { key: 'notify_meetings', label: 'profile.notifyMeetings' },
   { key: 'notify_rehearsals', label: 'profile.notifyRehearsals' },
 ] as const
+const pushPrefs = [
+  { key: 'push_bolos', label: 'profile.pushBolos' },
+  { key: 'push_meetings', label: 'profile.pushMeetings' },
+  { key: 'push_rehearsals', label: 'profile.pushRehearsals' },
+] as const
 
 const push = usePush()
 const pushFailed = ref(false)
@@ -233,6 +238,8 @@ async function logout() {
           <BaseCard class="alerts">
             <div class="num">{{ t('profile.alerts') }}</div>
             <h3 class="title-s">{{ t('profile.notifications') }}</h3>
+
+            <h4 class="sub">{{ t('profile.byEmail') }}</h4>
             <BaseToggle
               v-for="n in notifications"
               :key="n.key"
@@ -241,21 +248,31 @@ async function logout() {
               :label="t(n.label)"
               @update:model-value="patch({ [n.key]: $event })"
             />
-            <div v-if="push.state.value !== 'unavailable' && push.state.value !== 'checking'" class="push">
-              <BaseToggle
-                v-if="push.state.value === 'on' || push.state.value === 'off'"
-                row
-                :model-value="push.state.value === 'on'"
-                :disabled="push.busy.value"
-                :label="t('push.toggle')"
-                @update:model-value="togglePush"
-              />
+
+            <template v-if="push.state.value !== 'unavailable' && push.state.value !== 'checking'">
+              <h4 class="sub">{{ t('profile.byDevice') }}</h4>
+              <template v-if="push.state.value === 'on' || push.state.value === 'off'">
+                <BaseToggle
+                  row
+                  :model-value="push.state.value === 'on'"
+                  :disabled="push.busy.value"
+                  :label="t('push.toggle')"
+                  @update:model-value="togglePush"
+                />
+                <p v-if="pushFailed" role="alert" class="note-italic">{{ t('push.failed') }}</p>
+                <p v-else class="note-italic push-hint">{{ t('push.hint') }}</p>
+                <BaseToggle
+                  v-for="n in pushPrefs"
+                  :key="n.key"
+                  row
+                  :model-value="push.state.value === 'on' && me[n.key]"
+                  :disabled="push.state.value !== 'on'"
+                  :label="t(n.label)"
+                  @update:model-value="patch({ [n.key]: $event })"
+                />
+              </template>
               <p v-else class="note-italic">{{ t(`push.${push.state.value}`) }}</p>
-              <p v-if="pushFailed" role="alert" class="note-italic">{{ t('push.failed') }}</p>
-              <p v-else-if="push.state.value === 'on' || push.state.value === 'off'" class="note-italic">
-                {{ t('push.hint') }}
-              </p>
-            </div>
+            </template>
           </BaseCard>
         </div>
       </div>
@@ -264,8 +281,20 @@ async function logout() {
 </template>
 
 <style scoped>
-.push {
+.sub {
+  margin: 22px 0 2px;
+  font-family: var(--font-title);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-crimson-accent);
+}
+.sub:first-of-type {
   margin-top: 14px;
+}
+.push-hint {
+  margin: 8px 0 4px;
 }
 .cols {
   display: flex;

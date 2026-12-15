@@ -64,3 +64,6 @@ class ReminderLog(Base):
     )
     user_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("profiles.id"), primary_key=True)
     sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Each channel is logged apart, so a push-only member is still reminded exactly once
+    email_sent: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    push_sent: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")

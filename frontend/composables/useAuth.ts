@@ -18,6 +18,9 @@ export interface Me {
   notify_bolos: boolean
   notify_meetings: boolean
   notify_rehearsals: boolean
+  push_bolos: boolean
+  push_meetings: boolean
+  push_rehearsals: boolean
   is_music_director: boolean
 }
 

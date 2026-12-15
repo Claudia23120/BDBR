@@ -95,7 +95,7 @@ EVENT = {"kind": "bolo", "title": "Correfoc", "event_date": "2027-02-13", "start
 
 
 def test_a_new_bolo_notifies_whoever_wants_bolos(client, db, admin, member, pushbox):
-    quiet = add_profile(db, "Quiet", notify_bolos=False)
+    quiet = add_profile(db, "Quiet", push_bolos=False)
     response = client.post("/events", json=EVENT, headers=headers(admin))
     assert response.status_code == 201
     users = pushbox.users()
@@ -105,13 +105,21 @@ def test_a_new_bolo_notifies_whoever_wants_bolos(client, db, admin, member, push
     assert message.url == f"/bolos/{response.json()['id']}"
 
 
+def test_email_and_push_preferences_are_independent(client, db, admin, pushbox, mailbox):
+    only_push = add_profile(db, "OnlyPush", notify_bolos=False)
+    only_email = add_profile(db, "OnlyEmail", push_bolos=False)
+    client.post("/events", json=EVENT, headers=headers(admin))
+    assert str(only_push.id) in pushbox.users() and str(only_email.id) not in pushbox.users()
+    assert only_email.email in mailbox.to() and only_push.email not in mailbox.to()
+
+
 def test_notify_false_sends_no_push(client, admin, member, pushbox):
     client.post("/events", json={**EVENT, "notify": False}, headers=headers(admin))
     assert pushbox.sent == []
 
 
 def test_a_new_meeting_uses_the_meetings_preference(client, db, admin, pushbox):
-    no_meetings = add_profile(db, "NoMeet", notify_meetings=False)
+    no_meetings = add_profile(db, "NoMeet", push_meetings=False)
     client.post("/events", json={**EVENT, "kind": "meeting"}, headers=headers(admin))
     assert str(no_meetings.id) not in pushbox.users()
     assert pushbox.sent[0].title.startswith("Nova reunió")

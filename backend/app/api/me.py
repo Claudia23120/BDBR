@@ -23,6 +23,9 @@ _NOT_NULLABLE = {
     "notify_bolos",
     "notify_meetings",
     "notify_rehearsals",
+    "push_bolos",
+    "push_meetings",
+    "push_rehearsals",
 }
 
 

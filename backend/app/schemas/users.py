@@ -44,6 +44,9 @@ class MeOut(_Out):
     notify_bolos: bool
     notify_meetings: bool
     notify_rehearsals: bool
+    push_bolos: bool
+    push_meetings: bool
+    push_rehearsals: bool
     # Not a column: filled in by the endpoint from the Música group
     is_music_director: bool = False
 
@@ -65,6 +68,9 @@ class MeUpdate(BaseModel):
     notify_bolos: bool | None = None
     notify_meetings: bool | None = None
     notify_rehearsals: bool | None = None
+    push_bolos: bool | None = None
+    push_meetings: bool | None = None
+    push_rehearsals: bool | None = None
 
 
     @field_validator("dni")

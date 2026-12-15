@@ -99,3 +99,11 @@ def test_unknown_user_is_404(client, admin):
     url = f"/users/{uuid.uuid4()}"
     response = client.patch(url, json={"role": "admin"}, headers=headers(admin))
     assert response.status_code == 404
+
+
+def test_push_preferences_are_edited_apart_from_the_email_ones(client, member):
+    h = headers(member)
+    body = client.patch("/me", json={"push_bolos": False}, headers=h).json()
+    assert body["push_bolos"] is False and body["notify_bolos"] is True
+    ignored = client.patch("/me", json={"push_rehearsals": None}, headers=h).json()
+    assert ignored["push_rehearsals"] is True

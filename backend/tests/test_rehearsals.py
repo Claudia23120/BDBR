@@ -556,7 +556,7 @@ def test_a_cancelled_day_cannot_be_validated_and_can_be_deleted(client, db, dire
 
 def test_cancelling_tells_those_signed_up_by_push(client, db, day, director, pushbox):
     anna = add_profile(db, "Anna")
-    quiet = add_profile(db, "Quiet", notify_rehearsals=False)
+    quiet = add_profile(db, "Quiet", push_rehearsals=False)
     sign_up(client, day, anna)
     sign_up(client, day, quiet)
     client.put(f"/rehearsals/{day.id}/cancel", headers=headers(director))
