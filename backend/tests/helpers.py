@@ -114,3 +114,20 @@ class FakeMailbox:
 
     def to(self) -> list[str]:
         return sorted(m.to for m in self.sent)
+
+
+def add_group(db: Session, name: str = "Música", **kwargs):
+    from app.models import Group
+    from app.services.groups import slugify
+
+    group = Group(slug=kwargs.pop("slug", slugify(name)), name=name, **kwargs)
+    db.add(group)
+    db.commit()
+    return group
+
+
+def join(db: Session, group, profile, director: bool = False):
+    from app.models import GroupMember
+
+    db.add(GroupMember(group_id=group.id, user_id=profile.id, is_director=director))
+    db.commit()

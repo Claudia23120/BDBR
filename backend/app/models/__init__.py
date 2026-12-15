@@ -5,6 +5,7 @@ from app.models.event import (
     EventResponsible,
     EventScheduleItem,
 )
+from app.models.group import Group, GroupMember
 from app.models.profile import Profile
 
 __all__ = [
@@ -13,5 +14,7 @@ __all__ = [
     "EventFile",
     "EventResponsible",
     "EventScheduleItem",
+    "Group",
+    "GroupMember",
     "Profile",
 ]

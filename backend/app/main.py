@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import birthdays, events, files, health, me, members, users
+from app.api import birthdays, events, files, groups, health, me, members, users
 from app.core.settings import get_settings
 
 
@@ -26,6 +26,7 @@ def create_app() -> FastAPI:
     app.include_router(events.router)
     app.include_router(files.router)
     app.include_router(birthdays.router)
+    app.include_router(groups.router)
     app.include_router(users.router)
     return app
 
