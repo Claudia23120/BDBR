@@ -19,6 +19,7 @@ export function navItemsFor(role?: 'normal' | 'admin'): NavItem[] {
       shortKey: 'nav.calendarShort',
       match: ['/calendari'],
     },
+    { key: 'rehearsals', to: '/assajos', labelKey: 'nav.rehearsals', match: ['/assajos'] },
     {
       key: 'members',
       to: '/membres',
@@ -30,7 +31,7 @@ export function navItemsFor(role?: 'normal' | 'admin'): NavItem[] {
   ]
   // Only the junta manages groups; the API enforces it too
   if (role === 'admin') {
-    items.splice(3, 0, { key: 'groups', to: '/grups', labelKey: 'nav.groups', match: ['/grups'] })
+    items.splice(4, 0, { key: 'groups', to: '/grups', labelKey: 'nav.groups', match: ['/grups'] })
   }
   return items
 }

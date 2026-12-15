@@ -4,13 +4,20 @@ import { PUBLIC_ROUTES, isNavActive, navItemsFor } from '../utils/navigation'
 
 describe('navItemsFor', () => {
   it('lists the sections that exist, in order', () => {
-    expect(navItemsFor('normal').map((i) => i.key)).toEqual(['events', 'calendar', 'members', 'profile'])
+    expect(navItemsFor('normal').map((i) => i.key)).toEqual([
+      'events',
+      'calendar',
+      'rehearsals',
+      'members',
+      'profile',
+    ])
   })
 
   it('shows Grups only to the junta', () => {
     expect(navItemsFor('admin').map((i) => i.key)).toEqual([
       'events',
       'calendar',
+      'rehearsals',
       'members',
       'groups',
       'profile',

@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import type { Me } from '~/composables/useAuth'
+import type { EventSummary } from '~/types/events'
+import { eventPath } from '~/types/events'
+import type { MyStats } from '~/types/music'
 
 const { t } = useI18n()
 const api = useApi()
@@ -16,6 +19,21 @@ const form = reactive({
   emergency_contact_phone: me.value?.emergency_contact_phone ?? '',
 })
 const status = ref<'idle' | 'saved' | 'error'>('idle')
+
+// Attendance panels and next bolos (the same numbers the junta can't alter by hand)
+const stats = ref<MyStats | null>(null)
+const upcoming = ref<EventSummary[]>([])
+onMounted(async () => {
+  stats.value = await api<MyStats>('/me/stats').catch(() => null)
+  const bolos = await api<EventSummary[]>('/events', { query: { kind: 'bolo', when: 'upcoming' } }).catch(() => [])
+  upcoming.value = bolos.filter((b) => b.me_attending && b.status === 'open').slice(0, 5)
+})
+const boloPercent = computed(() =>
+  stats.value && stats.value.bolos_total > 0
+    ? Math.round((stats.value.bolos_attended / stats.value.bolos_total) * 100)
+    : null,
+)
+const minimumDone = computed(() => !!stats.value && stats.value.rehearsals_missing === 0)
 const dniError = computed(() =>
   form.dni.trim() && !isValidDni(form.dni) ? t('profile.dniInvalid') : undefined,
 )
@@ -75,6 +93,42 @@ async function logout() {
             <StatusTag tone="ok">{{ t(`memberType.${me.member_type}`) }}</StatusTag>
             <p v-if="sinceYear" class="since">{{ t('profile.since', { year: sinceYear }) }}</p>
           </div>
+          <BaseCard v-if="stats" class="st st-bolos">
+            <div class="num">{{ t('profile.yearLabel', { year: stats.year }) }}</div>
+            <h3 class="title-s">{{ t('profile.boloAttendance') }}</h3>
+            <div class="bigrow">
+              <span class="big">{{ boloPercent === null ? '—' : `${boloPercent}%` }}</span>
+              <i18n-t v-if="boloPercent !== null" keypath="profile.boloAttendanceText" tag="span" class="bigtext">
+                <template #done><b>{{ stats.bolos_attended }}</b></template>
+                <template #total><b>{{ stats.bolos_total }}</b></template>
+              </i18n-t>
+              <span v-else class="bigtext">{{ t('profile.noBolosYet') }}</span>
+            </div>
+            <ProgressBar :value="stats.bolos_attended" :max="Math.max(stats.bolos_total, 1)" :label="t('profile.boloAttendance')" class="pb" />
+            <p class="note-italic small">{{ t('profile.countedFromJanuary') }}</p>
+          </BaseCard>
+
+          <BaseCard v-if="stats" class="st st-reh">
+            <div class="num">{{ t('profile.yearLabel', { year: stats.year }) }}</div>
+            <h3 class="title-s">{{ t('profile.rehearsalAttendance') }}</h3>
+            <div class="bigrow">
+              <span class="big">{{ stats.rehearsals_attended }}</span>
+              <i18n-t keypath="profile.rehearsalsDone" tag="span" class="bigtext">
+                <template #min><b>{{ stats.rehearsals_minimum }}</b></template>
+              </i18n-t>
+            </div>
+            <ProgressBar
+              :value="Math.min(stats.rehearsals_attended, stats.rehearsals_minimum)"
+              :max="stats.rehearsals_minimum"
+              :label="t('profile.rehearsalAttendance')"
+              class="pb"
+            />
+            <p class="status"><StatusTag :tone="minimumDone ? 'ok' : 'default'">{{ t(minimumDone ? 'profile.minimumDone' : 'profile.belowMinimum') }}</StatusTag></p>
+            <p class="note-italic small">
+              {{ minimumDone ? t('profile.minimumDoneText', { min: stats.rehearsals_minimum }) : t('profile.minimumMissing', { n: stats.rehearsals_missing }) }}
+            </p>
+          </BaseCard>
+
           <BaseButton variant="ghost" block class="logout" @click="logout">{{ t('profile.logout') }}</BaseButton>
         </div>
 
@@ -146,7 +200,25 @@ async function logout() {
             </form>
           </BaseCard>
 
-          <BaseCard>
+          <BaseCard class="upcoming">
+            <div class="num">{{ t('profile.upcomingKicker') }}</div>
+            <h3 class="title-s">{{ t('profile.upcomingTitle') }}</h3>
+            <p v-if="!upcoming.length" class="note-italic">{{ t('profile.noUpcoming') }}</p>
+            <ul class="mine">
+              <li v-for="b in upcoming" :key="b.id">
+                <span class="d">
+                  <b>{{ parseIso(b.event_date).day }}</b><span>{{ monthShort(parseIso(b.event_date).monthIndex) }}</span>
+                </span>
+                <NuxtLink class="t" :to="eventPath(b)">
+                  {{ b.title }}
+                  <small>{{ [hhmm(b.start_time), b.location].filter(Boolean).join(' · ') }}</small>
+                </NuxtLink>
+                <NuxtLink class="open" :to="eventPath(b)">{{ t('events.open_') }}</NuxtLink>
+              </li>
+            </ul>
+          </BaseCard>
+
+          <BaseCard class="alerts">
             <div class="num">{{ t('profile.alerts') }}</div>
             <h3 class="title-s">{{ t('profile.notifications') }}</h3>
             <BaseToggle
@@ -199,6 +271,92 @@ async function logout() {
   font-style: italic;
   color: var(--color-ink-soft);
 }
+.bigrow {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.big {
+  font-family: var(--font-title);
+  font-size: 56px;
+  line-height: 1;
+  color: var(--color-crimson);
+}
+.bigtext {
+  color: var(--color-ink-soft);
+}
+.pb {
+  margin-top: 14px;
+}
+.status {
+  margin-top: 12px;
+}
+.small {
+  margin-top: 10px;
+  font-size: 15px;
+}
+.mine li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.mine li:last-child {
+  border-bottom: 0;
+}
+.mine .d {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-crimson);
+  color: var(--color-ochre);
+  font-family: var(--font-title);
+  line-height: 1;
+}
+.mine .d b {
+  font-weight: 500;
+  font-size: 24px;
+}
+.mine .d span {
+  margin-top: 3px;
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-ochre-dark);
+}
+.mine .t {
+  flex: 1 1 200px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.mine .t:hover {
+  text-decoration: underline;
+}
+.mine small {
+  display: block;
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--color-muted);
+}
+.open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: var(--border);
+  color: var(--color-crimson);
+  font-family: var(--font-title);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
 .hint {
   font-size: 15px;
 }
@@ -232,15 +390,31 @@ async function logout() {
     display: contents;
   }
   .id,
+  .left > .st,
   .right > *,
   .logout {
     flex: 0 0 100%;
   }
   .id {
+    order: -4;
+  }
+  .st-bolos {
+    order: -3;
+  }
+  .st-reh {
+    order: -2;
+  }
+  .upcoming {
     order: -1;
   }
-  .logout {
+  .alerts {
     order: 1;
+  }
+  .logout {
+    order: 2;
+  }
+  .big {
+    font-size: 44px;
   }
 }
 </style>

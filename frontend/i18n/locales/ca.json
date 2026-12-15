@@ -52,7 +52,8 @@
     "events": "Bolos",
     "calendar": "Calendari",
     "calendarShort": "Agenda",
-    "groups": "Grups"
+    "groups": "Grups",
+    "rehearsals": "Assajos"
   },
   "memberType": {
     "titular": "Titular",
@@ -138,7 +139,21 @@
     "dniInvalid": "El DNI o NIE no és vàlid. Revisa el número i la lletra.",
     "birthDate": "Data de naixement",
     "showBirthday": "Mostra el meu aniversari al calendari de la colla",
-    "showBirthdayHint": "Només es veu el dia i el mes, mai l'any ni l'edat."
+    "showBirthdayHint": "Només es veu el dia i el mes, mai l'any ni l'edat.",
+    "yearLabel": "Any {year}",
+    "boloAttendance": "Assistència als bolos",
+    "boloAttendanceText": "has anat a {done} de {total} bolos",
+    "countedFromJanuary": "Es compta des del gener fins avui.",
+    "rehearsalAttendance": "Assistència als assajos",
+    "rehearsalsDone": "assajos assistits · mínim {min} a l'any",
+    "minimumDone": "Mínim complert",
+    "belowMinimum": "Sota el mínim",
+    "minimumDoneText": "Ja has arribat als {min} assajos que cal fer cada any. Els assajos compten quan els directors validen que hi has vingut.",
+    "minimumMissing": "Et falten {n} assajos per arribar al mínim. Els assajos compten quan els directors validen que hi has vingut.",
+    "upcomingTitle": "Els meus propers bolos",
+    "upcomingKicker": "Agenda personal",
+    "noUpcoming": "Encara no t'has apuntat a cap bolo.",
+    "noBolosYet": "Encara no hi ha cap bolo aquest any."
   },
   "users": {
     "invite": "Convida un membre",
@@ -295,7 +310,8 @@
     "addMonth": "Afegeix el mes al calendari del telèfon",
     "seeAll": "Veure tots els bolos",
     "birthday": "Aniversari",
-    "birthdayOf": "Aniversari {name}"
+    "birthdayOf": "Aniversari {name}",
+    "rehearsal": "Assaig"
   },
   "files": {
     "label": "Documents",
@@ -357,5 +373,87 @@
     "errorDirectors": "Un grup només pot tenir {max} directors. Treu-ne un abans d'afegir-ne un altre.",
     "errorName": "Ja existeix un grup amb aquest nom.",
     "errorNameEmpty": "Posa un nom al grup."
+  },
+  "music": {
+    "kicker": "Música",
+    "kickerDirector": "Música · Vista de director",
+    "title": "Assajos",
+    "lead": "Apunta't als dies d'assaig. Hi ha 7 places per dia: 6 per a titulars, 3 d'elles reservades, i 1 per a supporters.",
+    "leadDirector": "Crea els dies d'assaig i valida qui hi ha vingut.",
+    "memberNote": "Hi ha 7 places per dia: 6 per a titulars, 3 d'elles reservades, i 1 per a supporters. Quan és ple, queda tancat.",
+    "directorNote": "Directors de música:",
+    "directorNoteText": "només vosaltres podeu crear assajos i validar l'assistència. Un assaig no compta com a assistència fins que valideu la llista. De les 7 places, 6 són per a titulars (3 reservades a prioritat: qui no arriba al mínim de 3 assajos o no té bon nivell) i 1 per a un supporter. Quan passeu llista, podeu afegir qui hagi vingut sense apuntar-se.",
+    "agenda": "Agenda de música",
+    "days": "Dies d'assaig",
+    "rehearsal": "Assaig de música",
+    "rehearsals": "Assajos",
+    "membersTab": "Membres i assistència",
+    "create": "+ Crea assaig",
+    "newRehearsal": "Nou assaig",
+    "time": "Hora",
+    "placePlaceholder": "Local d'assaig",
+    "sevenSeats": "Cada dia d'assaig té 7 places: 3 generals, 3 reservades a membres amb prioritat i 1 per a supporters.",
+    "createSubmit": "Crea l'assaig",
+    "empty": "No hi ha cap assaig en aquesta llista.",
+    "signedUp": "Apuntats",
+    "nobody": "Encara no hi ha ningú",
+    "ofSeats": "de 7 places",
+    "seatsLabel": "{n} de 7 places ocupades",
+    "state": {
+      "going": "Hi vas",
+      "open": "Obert",
+      "full": "Complet",
+      "priorityOnly": "Només prioritat",
+      "attended": "Has vingut",
+      "pending": "Pendent de validar",
+      "past": "Passat",
+      "validated": "Validat",
+      "nobody": "Sense apuntats"
+    },
+    "button": {
+      "join": "M'hi apunto",
+      "leave": "Apuntat · cancel·la",
+      "full": "Complet",
+      "priorityOnly": "Només places amb prioritat"
+    },
+    "note": {
+      "willValidate": "Els directors validaran la teva assistència després de l'assaig.",
+      "validated": "Els directors han validat la teva assistència.",
+      "waiting": "Esperant que els directors validin si hi vas anar."
+    },
+    "rollCall": "Passa llista",
+    "manage": "Gestiona",
+    "came": "Ha vingut",
+    "didNotCome": "No ha vingut",
+    "priority": "Prioritat",
+    "added": "Afegit",
+    "walkInQuestion": "Ha vingut algú que no estava apuntat?",
+    "addSomeone": "Apunta algú a aquest assaig",
+    "nobodyYet": "Encara no hi ha ningú apuntat a aquest assaig.",
+    "summary": "{came} han vingut · {absent} no han vingut · {pending} pendents",
+    "validate": "Valida la llista",
+    "validated": "Llista validada",
+    "markEveryone": "Marca tothom (ha vingut o no) per poder validar la llista.",
+    "membersKicker": "Música · Any {year}",
+    "membersTitle": "Membres i assistència",
+    "minimumLine": "Cal assistir a un mínim de {n} assajos a l'any.",
+    "belowMinimum": "Sota el mínim ({n})",
+    "goodLevel": "Bon nivell ({n})",
+    "goodLevelLabel": "Bon nivell",
+    "minDone": "Mínim complert",
+    "belowMin": "Sota el mínim",
+    "rehearsalsCount": "{n} assajos",
+    "noMembers": "Cap membre amb aquest filtre.",
+    "privateNote": "Només per als directors.",
+    "privateNoteText": "Aquí veieu l'assistència de tots els membres a assajos validats i marqueu qui té bon nivell per entrar a la configuració. Cap altre membre ho pot veure ni saber.",
+    "juntaNote": "Només per a la junta.",
+    "juntaNoteText": "Aquí veus quants assajos validats ha fet cada membre aquest any.",
+    "error": {
+      "rehearsal_full": "Aquest dia ja és complet.",
+      "rehearsal_priority_only": "Ja no queden places per a aquest membre.",
+      "pending_attendance": "Marca tothom abans de validar.",
+      "taken": "Algú ha ocupat l'última plaça. Hem actualitzat la llista.",
+      "date": "Falta la data."
+    }
   }
 }

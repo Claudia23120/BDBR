@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { EventSummary } from '~/types/events'
+import type { Rehearsal } from '~/types/music'
 import { eventPath } from '~/types/events'
 
 const { t } = useI18n()
@@ -18,6 +19,7 @@ interface Birthday {
 
 const events = ref<EventSummary[]>([])
 const birthdays = ref<Birthday[]>([])
+const rehearsals = ref<Rehearsal[]>([])
 const failed = ref(false)
 
 const today = todayIso()
@@ -30,9 +32,10 @@ async function load() {
   failed.value = false
   try {
     const query = { date_from: range.value.from, date_to: range.value.to }
-    ;[events.value, birthdays.value] = await Promise.all([
+    ;[events.value, birthdays.value, rehearsals.value] = await Promise.all([
       api<EventSummary[]>('/events', { query }),
       api<Birthday[]>('/birthdays', { query }),
+      api<Rehearsal[]>('/rehearsals', { query: { ...query, when: 'all' } }),
     ])
   } catch {
     failed.value = true
@@ -61,6 +64,7 @@ const birthdaysByDay = computed(() => {
 })
 const evs = (iso: string) => byDay.value.get(iso) ?? []
 const bdays = (iso: string) => birthdaysByDay.value.get(iso) ?? []
+const rehearsalsOn = (iso: string) => rehearsals.value.filter((r) => r.rehearsal_date === iso)
 const birthdayChip = (b: Birthday) => shortName(b.first_name, b.last_name)
 
 // Events and birthdays in one date-ordered list for the sidebar agenda
@@ -72,6 +76,13 @@ const agenda = computed(() =>
       title: e.title,
       detail: detail(e),
       to: eventPath(e),
+    })),
+    ...rehearsals.value.map((r) => ({
+      key: `r-${r.id}`,
+      date: r.rehearsal_date,
+      title: t('music.rehearsal'),
+      detail: `${t('calendar.rehearsal')} · ${hhmm(r.start_time)}`,
+      to: '/assajos',
     })),
     ...birthdays.value.map((b) => ({
       key: `b-${b.id}`,
@@ -139,11 +150,15 @@ const exportMonth = () =>
                     >
                       {{ chipLabel(e) }}
                     </NuxtLink>
+                    <NuxtLink v-for="r in rehearsalsOn(cell.iso)" :key="r.id" class="ev ev--rehearsal" to="/assajos">
+                      {{ hhmm(r.start_time) }} {{ t('calendar.rehearsal') }}
+                    </NuxtLink>
                     <span v-for="b in bdays(cell.iso)" :key="b.id" class="ev ev--birthday">
                       {{ birthdayChip(b) }}
                     </span>
                     <span class="dots" aria-hidden="true">
                       <i v-for="e in evs(cell.iso)" :key="e.id" class="dt" :class="e.kind === 'bolo' ? 'dt--bolo' : 'dt--meeting'" />
+                      <i v-for="r in rehearsalsOn(cell.iso)" :key="r.id" class="dt" />
                       <i v-for="b in bdays(cell.iso)" :key="b.id" class="dt dt--birthday" />
                     </span>
                   </template>
@@ -154,6 +169,7 @@ const exportMonth = () =>
 
           <div class="legend">
             <span><i class="sw sw--bolo" />{{ t('events.bolo') }}</span>
+            <span><i class="sw" />{{ t('calendar.rehearsal') }}</span>
             <span><i class="sw sw--meeting" />{{ t('events.meeting') }}</span>
             <span><i class="sw sw--birthday" />{{ t('calendar.birthday') }}</span>
           </div>
@@ -300,6 +316,13 @@ const exportMonth = () =>
   color: var(--color-ink);
   border-color: var(--color-ochre-dark);
   border-left-style: dashed;
+}
+.ev--rehearsal {
+  background: var(--color-linen-dark);
+  color: var(--color-ink);
+}
+.ev--rehearsal:hover {
+  background: var(--color-line);
 }
 .ev--birthday {
   background: var(--color-ochre);

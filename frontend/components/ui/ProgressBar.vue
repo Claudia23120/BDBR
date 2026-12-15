@@ -22,12 +22,11 @@ const percent = computed(() =>
 
 <style scoped>
 .bar {
-  height: 12px;
-  border: var(--border);
-  background: var(--color-linen-dark);
+  height: 8px;
+  background: var(--color-line);
 }
 .bar__fill {
   height: 100%;
-  background: var(--color-crimson);
+  background: linear-gradient(90deg, var(--color-crimson-accent), var(--color-fire));
 }
 </style>

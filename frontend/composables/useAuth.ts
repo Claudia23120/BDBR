@@ -18,6 +18,7 @@ export interface Me {
   notify_bolos: boolean
   notify_meetings: boolean
   notify_rehearsals: boolean
+  is_music_director: boolean
 }
 
 export function useAuth() {
