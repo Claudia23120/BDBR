@@ -51,7 +51,14 @@ El codi funciona amb qualsevol servei compatible amb S3. Amb Backblaze B2 (10 GB
 1. Crea un compte a backblaze.com i un **bucket privat** (*Buckets → Create a Bucket*). A la pàgina del bucket hi veus l'**Endpoint** (p. ex. `s3.eu-central-003.backblazeb2.com`); la part `eu-central-003` és la regió.
 2. A *Application Keys* crea una clau amb accés **Read and Write** limitat a aquest bucket. Et dóna el *keyID* i l'*applicationKey* (només es mostra un cop).
 3. Al `.env`: `R2_ENDPOINT=https://<endpoint>`, `R2_REGION=<regió>`, `R2_ACCESS_KEY_ID=<keyID>`, `R2_SECRET_ACCESS_KEY=<applicationKey>`, `R2_BUCKET=<nom del bucket>`.
-4. Al bucket, *CORS Rules*: permet `PUT` des del teu origen (`http://localhost:3000`) amb la capçalera `Content-Type`.
+4. **CORS:** l'opció ràpida de l'assistent web de B2 no inclou les pujades per l'API S3. Cal una regla personalitzada amb la CLI de B2 (`brew install b2-tools`):
+
+```bash
+b2 account authorize            # demana el keyID i la clau; per canviar el CORS cal la Master Application Key
+b2 bucket update --cors-rules "$(cat infra/b2-cors.json)" <nom-del-bucket> allPrivate
+```
+
+   `infra/b2-cors.json` té els orígens permesos: en producció hi has d'afegir el domini real. Comprovació sense claus: `curl -i -X OPTIONS https://<endpoint>/<bucket>/x -H "Origin: http://localhost:3000" -H "Access-Control-Request-Method: PUT"` ha de respondre `200` amb `access-control-allow-origin`.
 
 ## Tests sense Docker
 
