@@ -4,9 +4,10 @@ import type { Session } from '@supabase/supabase-js'
 export function useApi() {
   const { public: config } = useRuntimeConfig()
   const session = useState<Session | null>('session')
+  const base = resolveApiBase(config.apiBase, window.location.hostname)
 
   return <T>(path: string, options: Parameters<typeof $fetch>[1] = {}) =>
-    $fetch<T>(`${config.apiBase}${path}`, {
+    $fetch<T>(`${base}${path}`, {
       ...options,
       headers: {
         ...(options.headers as Record<string, string> | undefined),
