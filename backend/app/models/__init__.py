@@ -7,6 +7,7 @@ from app.models.event import (
 )
 from app.models.group import Group, GroupMember
 from app.models.profile import Profile
+from app.models.rehearsal import MusicMemberFlag, Rehearsal, RehearsalSignup, ReminderLog
 
 __all__ = [
     "Event",
@@ -16,5 +17,9 @@ __all__ = [
     "EventScheduleItem",
     "Group",
     "GroupMember",
+    "MusicMemberFlag",
     "Profile",
+    "Rehearsal",
+    "RehearsalSignup",
+    "ReminderLog",
 ]

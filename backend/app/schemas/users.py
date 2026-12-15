@@ -44,6 +44,8 @@ class MeOut(_Out):
     notify_bolos: bool
     notify_meetings: bool
     notify_rehearsals: bool
+    # Not a column: filled in by the endpoint from the Música group
+    is_music_director: bool = False
 
 
 class MeUpdate(BaseModel):

@@ -1,5 +1,6 @@
 import time
 import uuid
+from datetime import UTC
 
 import jwt
 from cryptography.hazmat.primitives.asymmetric import ec
@@ -131,3 +132,49 @@ def join(db: Session, group, profile, director: bool = False):
 
     db.add(GroupMember(group_id=group.id, user_id=profile.id, is_director=director))
     db.commit()
+
+
+def add_rehearsal(db: Session, day, **kwargs):
+    from datetime import time
+
+    from app.models import Rehearsal
+
+    rehearsal = Rehearsal(
+        rehearsal_date=day,
+        start_time=kwargs.pop("start_time", time(20, 30)),
+        location=kwargs.pop("location", "[Local d'assaig]"),
+        **kwargs,
+    )
+    db.add(rehearsal)
+    db.commit()
+    return rehearsal
+
+
+def sign(db: Session, rehearsal, profile, attended=None, walk_in=False):
+    from app.models import RehearsalSignup
+
+    db.add(
+        RehearsalSignup(
+            rehearsal_id=rehearsal.id, user_id=profile.id, attended=attended, walk_in=walk_in
+        )
+    )
+    db.commit()
+
+
+def make_regular(db: Session, profile, *, good_level: bool = True, attended: int = 3):
+    """Give someone the yearly minimum (validated rehearsals this year) and "bon nivell".
+
+    A regular titular has no priority: that is the only way to get one for tests.
+    """
+    from datetime import date, datetime
+
+    from app.models import MusicMemberFlag
+
+    for i in range(attended):
+        past = add_rehearsal(
+            db, date(2026, 1, 7 + 7 * i), validated_at=datetime(2026, 1, 8, tzinfo=UTC)
+        )
+        sign(db, past, profile, attended=True)
+    if good_level:
+        db.merge(MusicMemberFlag(user_id=profile.id, good_level=True))
+        db.commit()
