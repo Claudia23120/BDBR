@@ -1,0 +1,6 @@
+.env
+.env.*
+!.env.example
+backend/.venv
+backend/tests
+frontend/node_modules

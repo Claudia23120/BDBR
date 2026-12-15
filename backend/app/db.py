@@ -3,6 +3,7 @@ from collections.abc import Iterator
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from app.core.settings import get_settings
 
@@ -23,11 +24,23 @@ _engine: Engine | None = None
 _session_factory: sessionmaker[Session] | None = None
 
 
+def engine_options() -> dict:
+    """Connection settings for where we run.
+
+    On Vercel every invocation may be a fresh process: keeping a pool alive per instance would
+    exhaust the database's connections, and Supabase's transaction pooler (port 6543) does not
+    support prepared statements, so those are turned off too.
+    """
+    if get_settings().on_vercel:
+        return {"poolclass": NullPool, "connect_args": {"prepare_threshold": None}}
+    return {"pool_pre_ping": True}
+
+
 def get_engine() -> Engine:
     global _engine
     if _engine is None:
         _engine = create_engine(
-            normalize_database_url(get_settings().database_url), pool_pre_ping=True
+            normalize_database_url(get_settings().database_url), **engine_options()
         )
     return _engine
 

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 import httpx
+from fastapi import BackgroundTasks
 
 from app.core.settings import get_settings
 
@@ -107,3 +108,17 @@ class ResendSender:
 
 def get_email_sender() -> EmailSender:
     return ResendSender() if get_settings().email_configured else NullSender()
+
+
+def deliver(background: BackgroundTasks, sender: EmailSender, messages: list[Message]) -> None:
+    """Send after the response normally; inline on Vercel.
+
+    Serverless functions can be frozen once the response is out, so work scheduled "after"
+    it is not guaranteed to finish there. Sending takes about a second, which is fine.
+    """
+    if not messages:
+        return
+    if get_settings().on_vercel:
+        sender.send(messages)
+    else:
+        background.add_task(sender.send, messages)

@@ -29,7 +29,7 @@ def run_reminders() -> None:
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     scheduler = None
-    if get_settings().scheduler_enabled:
+    if get_settings().scheduler_active:
         scheduler = BackgroundScheduler(timezone=ZoneInfo(APP_TIMEZONE))
         scheduler.add_job(
             run_reminders,

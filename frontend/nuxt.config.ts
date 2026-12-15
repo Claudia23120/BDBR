@@ -33,7 +33,8 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     public: {
-      apiBase: 'http://localhost:8000',
+      // On Vercel the API is on the same domain under /api (see vercel.json)
+      apiBase: process.env.VERCEL ? '/api' : 'http://localhost:8000',
       supabaseUrl: '',
       supabaseAnonKey: '',
     },

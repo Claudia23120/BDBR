@@ -23,7 +23,7 @@ from app.schemas.events import (
     PersonOut,
     ScheduleItem,
 )
-from app.services.email import EmailSender, get_email_sender
+from app.services.email import EmailSender, deliver, get_email_sender
 from app.services.ics import build_calendar
 from app.services.notifications import event_changed_messages, event_created_messages, snapshot
 from app.services.storage import Storage, get_optional_storage
@@ -255,7 +255,7 @@ def create_event(
     db.commit()
     if body.notify:
         # Built now (cheap), sent after the response so creating never waits on the mail provider
-        background.add_task(sender.send, event_created_messages(db, event))
+        deliver(background, sender, event_created_messages(db, event))
     return _detail(db, event, admin.id)
 
 
@@ -297,7 +297,7 @@ def update_event(
         _set_schedule(event, [ScheduleItem(**item) for item in schedule])
     db.commit()
     if snapshot(event) != before:
-        background.add_task(sender.send, event_changed_messages(db, event))
+        deliver(background, sender, event_changed_messages(db, event))
     return _detail(db, event, admin.id)
 
 

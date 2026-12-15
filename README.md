@@ -80,6 +80,26 @@ cd backend && uv venv .venv && uv pip install -r requirements-dev.txt --python .
 cd frontend && npm install && npm run test
 ```
 
+## Desplegament a Vercel
+
+El `vercel.json` de l'arrel desplega el projecte com un sol projecte amb dos serveis i un únic domini:
+
+| Servei     | Carpeta     | Camí públic | Notes |
+|------------|-------------|-------------|-------|
+| `frontend` | `frontend/` | `/`         | Nuxt (SPA) |
+| `backend`  | `backend/`  | `/api/…`    | FastAPI. Vercel li lliura el camí **sencer** (`/api/events`); per això, a Vercel, el backend serveix totes les rutes sota `/api` automàticament (`API_PREFIX` ho canvia) |
+
+No hi ha *bindings*: el navegador crida el backend pel camí públic `/api`, i el backend no crida el frontend.
+
+**Variables d'entorn** (a *Project Settings → Environment Variables*; les comparteixen els dos serveis): `APP_ENV=prod`, `FRONTEND_URL` (l'adreça pública, amb `https://`), `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `R2_*`, `RESEND_API_KEY`, `EMAIL_FROM`, `CRON_SECRET`. No cal `NUXT_PUBLIC_API_BASE` (a Vercel val `/api`).
+
+- **Base de dades:** a `DATABASE_URL` posa la cadena del **Transaction pooler** de Supabase (port 6543), pensada per a funcions sense servidor. El backend ja desactiva el *pool* i les *prepared statements* quan detecta Vercel.
+- **Migracions:** no s'executen a Vercel. Aplica-les des del teu ordinador (`alembic upgrade head`) abans de desplegar un canvi que n'inclogui.
+- **Recordatoris d'assaig:** el programador intern no funciona en funcions sense servidor; un *Cron Job* de Vercel crida cada dia `/api/internal/reminders` (17:00 UTC, és a dir 18:00 a l'hivern i 19:00 a l'estiu). Està protegit amb `CRON_SECRET`. Al pla Hobby Vercel pot executar-lo en qualsevol moment de l'hora, i només s'executa a producció.
+- **Correus:** a Vercel s'envien dins la mateixa petició (no després), perquè la funció pot congelar-se en respondre.
+- **Supabase:** a *Authentication → URL Configuration* afegeix l'adreça de producció com a *Site URL* i a les *Redirect URLs* (`https://el-teu-domini/**`).
+- **Arxius:** afegeix l'adreça de producció a la regla de CORS del bucket (`infra/b2-cors.json`).
+
 ## Convencions
 
 - Codi, rutes i comentaris en anglès; textos d'interfície només a `ca.json`.

@@ -30,8 +30,16 @@ class Settings(BaseSettings):
     r2_region: str = "auto"
     r2_presign_expires_seconds: int = Field(default=300, ge=30, le=3600)
 
-    # Runs the daily rehearsal reminders inside the backend process
+    # Runs the daily rehearsal reminders inside the backend process (not possible on Vercel,
+    # where a Cron Job calls /internal/reminders instead)
     scheduler_enabled: bool = True
+    # Set by Vercel itself at build and run time
+    vercel: str = ""
+    # Path the API is served under. Vercel hands the backend the full path ("/api/events"),
+    # so there it defaults to "/api"; locally the API lives at the root.
+    api_prefix: str = ""
+    # Vercel Cron sends this as "Authorization: Bearer <secret>"
+    cron_secret: str = ""
 
     resend_api_key: str = ""
     email_from: str = ""
@@ -40,6 +48,19 @@ class Settings(BaseSettings):
     upload_allowed_extensions: str = (
         "pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,webp,gif,heic"
     )
+
+    @property
+    def on_vercel(self) -> bool:
+        return bool(self.vercel)
+
+    @property
+    def effective_api_prefix(self) -> str:
+        prefix = self.api_prefix or ("/api" if self.on_vercel else "")
+        return prefix.rstrip("/")
+
+    @property
+    def scheduler_active(self) -> bool:
+        return self.scheduler_enabled and not self.on_vercel
 
     @property
     def upload_max_bytes(self) -> int:

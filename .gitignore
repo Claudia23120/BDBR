@@ -25,3 +25,6 @@ coverage/
 
 # Generated email files with the real logo URL
 emails/dist/
+
+# Vercel
+.vercel
