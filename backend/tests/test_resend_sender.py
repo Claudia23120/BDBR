@@ -88,3 +88,37 @@ def test_the_reason_resend_gives_is_logged(resend_env, monkeypatch, caplog):
         ResendSender().send(messages(2))
     assert "403" in caplog.text and "domain is not verified" in caplog.text
     assert "re_test_key" not in caplog.text  # the key never reaches the logs
+
+
+def test_one_bad_address_does_not_silence_the_valid_ones(resend_env, monkeypatch, caplog):
+    singles = []
+
+    def post(url, headers, json, timeout):
+        request = httpx.Request("POST", url)
+        if url.endswith("/emails/batch"):
+            return httpx.Response(422, text='{"message":"Invalid `to` field."}', request=request)
+        singles.append(json["to"][0])
+        if json["to"][0].startswith("user1@"):
+            return httpx.Response(422, text='{"message":"Invalid `to` field."}', request=request)
+        return httpx.Response(200, request=request)
+
+    monkeypatch.setattr(email_module.httpx, "post", post)
+    with caplog.at_level("ERROR"):
+        ResendSender().send(messages(3))
+
+    assert singles == ["user0@example.org", "user1@example.org", "user2@example.org"]
+    # The rejected address is identifiable in the log, but not written out in full
+    assert "u***@example.org" in caplog.text and "user1@example.org" not in caplog.text
+
+
+def test_account_level_errors_are_not_retried_one_by_one(resend_env, monkeypatch):
+    calls = []
+
+    def post(url, headers, json, timeout):
+        calls.append(url)
+        return httpx.Response(403, text='{"message":"Domain not verified"}',
+                              request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(email_module.httpx, "post", post)
+    ResendSender().send(messages(3))
+    assert calls == ["https://api.resend.com/emails/batch"]  # no pointless retries
