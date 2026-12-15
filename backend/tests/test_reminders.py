@@ -73,3 +73,30 @@ def test_the_scheduler_is_wired_to_the_daily_job():
     from app.jobs import REMINDER_HOUR, run_reminders
 
     assert REMINDER_HOUR == 18 and callable(run_reminders)
+
+
+def test_a_cancelled_rehearsal_sends_no_reminder(db):
+    from datetime import UTC, datetime
+
+    mailbox = FakeMailbox()
+    day = add_rehearsal(db, TOMORROW)
+    sign(db, day, add_profile(db, "Anna"))
+    day.cancelled_at = datetime.now(UTC)
+    db.commit()
+    assert run(db, mailbox) == 0 and mailbox.sent == []
+
+
+def test_reminders_also_go_out_as_push_to_the_same_people(db):
+    from tests.helpers import FakePush
+
+    mailbox, pushbox = FakeMailbox(), FakePush()
+    day = add_rehearsal(db, TOMORROW)
+    anna = add_profile(db, "Anna")
+    quiet = add_profile(db, "Quiet", notify_rehearsals=False)
+    sign(db, day, anna)
+    sign(db, day, quiet)
+    assert send_rehearsal_reminders(db, mailbox, TODAY, pushbox) == 1
+    assert pushbox.users() == [str(anna.id)] and pushbox.sent[0].title == "Demà tens assaig"
+    # a second run repeats nothing
+    send_rehearsal_reminders(db, mailbox, TODAY, pushbox)
+    assert len(pushbox.sent) == 1

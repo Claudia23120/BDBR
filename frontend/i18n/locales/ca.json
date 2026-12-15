@@ -169,6 +169,23 @@
     "manage": "Gestiona",
     "showInactive": "Mostra els membres de baixa"
   },
+  "push": {
+    "toggle": "Rep els avisos com a notificació en aquest dispositiu",
+    "hint": "Són els mateixos avisos de dalt, però al mòbil o a l'ordinador, sense obrir el correu. Cal activar-ho a cada dispositiu.",
+    "needsInstall": "Per rebre notificacions a l'iPhone o l'iPad, afegeix aquesta web a la pantalla d'inici (Comparteix → Afegeix a la pantalla d'inici) i obre-la des d'allà.",
+    "unsupported": "Aquest navegador no admet notificacions.",
+    "blocked": "Has bloquejat les notificacions d'aquesta web. Per activar-les, permet-les als ajustos del navegador.",
+    "failed": "No s'han pogut canviar les notificacions. Torna-ho a provar."
+  },
+  "comments": {
+    "label": "Comentaris",
+    "title": "Què en dieu?",
+    "none": "Encara no hi ha cap comentari.",
+    "write": "Afegeix un comentari",
+    "placeholder": "Escriu aquí el teu comentari…",
+    "send": "Publica",
+    "remove": "Esborra el comentari"
+  },
   "events": {
     "kicker": "Intranet · Temporada {year}",
     "title": "Bolos i reunions",
@@ -216,10 +233,6 @@
     "whatWeDiscuss": "Què tractarem",
     "schedule": "Horari",
     "howItGoes": "Com va el dia",
-    "map": "Mapa",
-    "whereIs": "On és",
-    "mapLabel": "Mapa amb el punt de trobada: {place}",
-    "openMap": "Obre al mapa",
     "signup": "Inscripció",
     "attendance": "Assistència",
     "confirmHint": "Confirma si hi seràs perquè la junta ho tingui present.",
@@ -274,13 +287,6 @@
     "whatPlaceholder": "Ex.: Sortida del correfoc",
     "removePoint": "Treu el punt",
     "addPoint": "+ Afegeix un punt",
-    "searchPlace": "Cerca l'adreça o el punt de trobada",
-    "searchPlaceholder": "Carrer, plaça o barri",
-    "search": "Cerca",
-    "notFound": "No hem trobat aquest lloc. Prova amb una adreça més concreta.",
-    "searchError": "No s'ha pogut fer la cerca. Torna-ho a provar.",
-    "noMap": "Encara no hi ha mapa. Cerca una adreça per afegir-lo.",
-    "removeMap": "Treu el mapa",
     "meetingTitle": "Horari i ordre del dia",
     "startTime": "Hora d'inici",
     "endTime": "Hora de fi",
@@ -407,19 +413,27 @@
       "pending": "Pendent de validar",
       "past": "Passat",
       "validated": "Validat",
-      "nobody": "Sense apuntats"
+      "nobody": "Sense apuntats",
+      "cancelled": "Cancel·lat"
     },
     "button": {
       "join": "M'hi apunto",
       "leave": "Apuntat · cancel·la",
       "full": "Complet",
-      "priorityOnly": "Només places amb prioritat"
+      "priorityOnly": "Només places amb prioritat",
+      "cancelled": "Assaig cancel·lat"
     },
     "note": {
       "willValidate": "Els directors validaran la teva assistència després de l'assaig.",
       "validated": "Els directors han validat la teva assistència.",
       "waiting": "Esperant que els directors validin si hi vas anar."
     },
+    "cancelDay": "Cancel·la l'assaig",
+    "reopen": "Reactiva l'assaig",
+    "deleteDay": "Elimina l'assaig",
+    "deleteAsk": "Segur que vols eliminar aquest assaig? Es perdran les inscripcions i no es pot desfer.",
+    "deleteConfirm": "Sí, elimina",
+    "cancelledNote": "Aquest assaig està cancel·lat: ningú no s'hi pot apuntar i no compta com a assistència.",
     "rollCall": "Passa llista",
     "manage": "Gestiona",
     "came": "Ha vingut",
@@ -451,6 +465,8 @@
       "rehearsal_full": "Aquest dia ja és complet.",
       "rehearsal_priority_only": "Ja no queden places per a aquest membre.",
       "pending_attendance": "Marca tothom abans de validar.",
+      "rehearsal_cancelled": "Aquest assaig està cancel·lat.",
+      "rehearsal_validated": "Aquest assaig ja està validat i no es pot canviar.",
       "taken": "Algú ha ocupat l'última plaça. Hem actualitzat la llista.",
       "date": "Falta la data."
     }

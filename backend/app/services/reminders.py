@@ -8,10 +8,15 @@ from app.emails.dates import hhmm, long_date
 from app.emails.render import render, single_line
 from app.models import Profile, Rehearsal, RehearsalSignup, ReminderLog
 from app.services.email import EmailSender, Message
+from app.services.push import PushMessage, PushSender
 
 
-def send_rehearsal_reminders(db: Session, sender: EmailSender, today: date) -> int:
+def send_rehearsal_reminders(
+    db: Session, sender: EmailSender, today: date, push: PushSender | None = None
+) -> int:
     """Email everybody signed up to tomorrow's rehearsal. Returns how many were sent.
+
+    Each of them also gets a push notification when a push sender is given.
 
     Safe to run twice (or from two server instances): each person is logged first and
     never emailed again for the same day. Members who switched the reminders off, or
@@ -21,8 +26,11 @@ def send_rehearsal_reminders(db: Session, sender: EmailSender, today: date) -> i
     base = settings.frontend_url.rstrip("/")
     tomorrow = today + timedelta(days=1)
     messages: list[Message] = []
+    pushes: list[PushMessage] = []
 
-    for rehearsal in db.scalars(select(Rehearsal).where(Rehearsal.rehearsal_date == tomorrow)):
+    for rehearsal in db.scalars(select(Rehearsal).where(
+            Rehearsal.rehearsal_date == tomorrow, Rehearsal.cancelled_at.is_(None)
+        )):
         already = set(
             db.scalars(select(ReminderLog.user_id).where(ReminderLog.rehearsal_id == rehearsal.id))
         )
@@ -50,9 +58,19 @@ def send_rehearsal_reminders(db: Session, sender: EmailSender, today: date) -> i
                 prefs_url=f"{base}/perfil",
             )
             messages.append(Message(person.email, single_line(f"Demà tens assaig · {data}"), html))
+            pushes.append(
+                PushMessage(
+                    person.id,
+                    "Demà tens assaig",
+                    f"{data} · {hhmm(rehearsal.start_time)}",
+                    "/assajos",
+                )
+            )
             db.add(ReminderLog(rehearsal_id=rehearsal.id, user_id=person.id))
 
     # Logged before sending: a crash can lose a reminder but never send it twice
     db.commit()
     sender.send(messages)
+    if push is not None:
+        push.send(pushes)
     return len(messages)

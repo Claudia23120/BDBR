@@ -18,6 +18,8 @@ class Rehearsal(Base):
     location: Mapped[str] = mapped_column(String, default="")
     # Set when the directors validate the attendance list; cleared by any later change
     validated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Set when a director cancels the day: nobody can sign up and it never counts as attendance
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_by: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("profiles.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

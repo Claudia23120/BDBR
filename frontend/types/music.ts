@@ -1,4 +1,4 @@
-export type SeatState = 'going' | 'open' | 'priority_only' | 'full' | 'closed'
+export type SeatState = 'going' | 'open' | 'priority_only' | 'full' | 'closed' | 'cancelled'
 export type MyStatus = 'none' | 'going' | 'attended' | 'pending_validation' | 'absent'
 
 export interface Rehearsal {
@@ -8,6 +8,7 @@ export interface Rehearsal {
   location: string
   is_past: boolean
   validated: boolean
+  cancelled: boolean
   count: number
   seats: { general_filled: number; reserved_filled: number; supporter_filled: number; director_filled: number }
   attendees: { id: string; first_name: string; last_name: string; member_type: 'titular' | 'supporter' }[]

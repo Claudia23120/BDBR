@@ -35,6 +35,16 @@ El backend envia correus amb Resend quan es crea un bolo o una reunió (si l'int
 
 Cada dia a les 18:00 (hora de Barcelona) el backend envia, a qui estigui apuntat a l'assaig del dia següent, el recordatori (plantilla 4). Cadascú el pot desactivar des del perfil, i un registre (`rehearsal_reminders`) evita enviar-lo dues vegades encara que hi hagi més d'un servidor. Es pot desactivar el programador amb `SCHEDULER_ENABLED=false`.
 
+## Notificacions push
+
+Els mateixos avisos dels correus (bolo o reunió nous, canvis i cancel·lacions de bolo, recordatori d'assaig) i la cancel·lació d'un assaig arriben també com a notificació al mòbil o a l'ordinador, sense serveis de tercers (Web Push estàndard). Respecten els mateixos interruptors del perfil, i cada persona les activa a cada dispositiu des del perfil.
+
+1. Genera les claus una sola vegada: `docker compose exec backend python -m app.scripts.generate_vapid_keys`.
+2. Posa `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` i `VAPID_SUBJECT` (un `mailto:` de contacte) al `.env` i a Vercel. No les canviïs mai més: invalidarien tots els dispositius ja apuntats.
+3. Aplica les migracions (`alembic upgrade head`).
+
+Sense claus, l'interruptor del perfil no apareix i no s'envia res. A l'iPhone i l'iPad només funcionen (iOS 16.4 o més nou) si la web s'ha afegit abans a la pantalla d'inici. Necessita HTTPS (o `localhost`).
+
 ## Arxius (Cloudflare R2)
 
 Els arxius dels bolos i reunions es pugen directament del navegador a R2 amb URLs prefirmades; les claus mai surten del backend.

@@ -10,6 +10,7 @@ const base = (over: Partial<Rehearsal> & { me?: Partial<Rehearsal['me']> } = {})
   location: 'Local',
   is_past: false,
   validated: false,
+  cancelled: false,
   count: 0,
   seats: { general_filled: 0, reserved_filled: 0, supporter_filled: 0, director_filled: 0 },
   attendees: [],
@@ -46,6 +47,17 @@ describe('member view', () => {
     expect(validationNote(past('pending_validation'))).toBe('music.note.waiting')
     expect(validationNote(base({ me: { status: 'going' } }))).toBe('music.note.willValidate')
     expect(validationNote(base())).toBeNull()
+  })
+})
+
+describe('cancelled day', () => {
+  const cancelled = base({ cancelled: true, me: { state: 'cancelled', status: 'going' } })
+
+  it('closes the sign-up and says so to everybody', () => {
+    expect(joinButton(cancelled)).toMatchObject({ disabled: true, key: 'music.button.cancelled' })
+    expect(memberChip(cancelled).key).toBe('music.state.cancelled')
+    expect(directorChip(cancelled).key).toBe('music.state.cancelled')
+    expect(validationNote(cancelled)).toBeNull()
   })
 })
 

@@ -119,11 +119,6 @@ const stateLabel = computed(() => {
   if (event.value.is_past) return t('events.past')
   return t(isMeeting.value ? 'events.attendanceOpen' : 'events.signupOpen')
 })
-const mapsLink = computed(() =>
-  event.value?.latitude != null
-    ? `https://www.openstreetmap.org/?mlat=${event.value.latitude}&mlon=${event.value.longitude}#map=17/${event.value.latitude}/${event.value.longitude}`
-    : '',
-)
 const buttonLabel = computed(() => {
   const on = event.value?.me_attending
   if (isMeeting.value) return t(on ? 'events.confirmedCancel' : 'events.confirm')
@@ -251,23 +246,10 @@ const buttonLabel = computed(() => {
               </ul>
             </div>
 
-            <div v-if="event.latitude != null && event.longitude != null" class="blk">
-              <div class="num">{{ t('events.map') }}</div>
-              <h2 class="title-section">{{ t('events.whereIs') }}</h2>
-              <div class="mapbox">
-                <EventMap
-                  :lat="event.latitude"
-                  :lng="event.longitude"
-                  :label="t('events.mapLabel', { place: event.meeting_point || event.location })"
-                />
-                <div class="mapfoot">
-                  <span>
-                    <b>{{ event.meeting_point || event.location }}</b>
-                    <template v-if="event.meeting_point && event.location">, {{ event.location }}</template>
-                  </span>
-                  <a class="maplink" :href="mapsLink" target="_blank" rel="noopener">{{ t('events.openMap') }}</a>
-                </div>
-              </div>
+            <div class="blk">
+              <div class="num">{{ t('comments.label') }}</div>
+              <h2 class="title-section">{{ t('comments.title') }}</h2>
+              <EventComments :event-id="event.id" />
             </div>
           </div>
 
@@ -529,33 +511,6 @@ const buttonLabel = computed(() => {
   color: var(--color-crimson-accent);
   font-size: 20px;
   cursor: pointer;
-}
-.mapbox {
-  border: var(--border);
-  background: #e7d4b5;
-}
-.mapfoot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 18px;
-  background: var(--color-card);
-  border-top: var(--border);
-}
-.maplink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 8px 14px;
-  border: var(--border);
-  color: var(--color-crimson);
-  font-family: var(--font-title);
-  font-size: 11.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  text-decoration: none;
 }
 .panel .num {
   margin-bottom: 10px;

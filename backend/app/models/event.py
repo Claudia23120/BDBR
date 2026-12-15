@@ -1,12 +1,11 @@
 import uuid
-from datetime import date, datetime, time
+from datetime import UTC, date, datetime, time
 
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
     Date,
     DateTime,
-    Float,
     ForeignKey,
     Integer,
     String,
@@ -37,8 +36,6 @@ class Event(Base):
     title: Mapped[str] = mapped_column(String)
     description: Mapped[str] = mapped_column(Text, default="")
     location: Mapped[str] = mapped_column(String, default="")
-    latitude: Mapped[float | None] = mapped_column(Float)
-    longitude: Mapped[float | None] = mapped_column(Float)
     event_date: Mapped[date] = mapped_column(Date)
     # Bolo: "convocatòria" from / until. Meeting: start / end time.
     start_time: Mapped[time | None] = mapped_column(Time)
@@ -64,6 +61,9 @@ class Event(Base):
         cascade="all, delete-orphan",
         order_by="EventScheduleItem.position",
         back_populates="event",
+    )
+    comments: Mapped[list["EventComment"]] = relationship(
+        cascade="all, delete-orphan", order_by="EventComment.created_at"
     )
 
 
@@ -131,3 +131,19 @@ class EventFile(Base):
 
     event: Mapped[Event] = relationship(back_populates="files")
     uploader: Mapped["Profile | None"] = relationship()  # noqa: F821
+
+
+class EventComment(Base):
+    """A note any member leaves on a bolo or meeting."""
+
+    __tablename__ = "event_comments"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    event_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("events.id", ondelete="CASCADE"))
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("profiles.id"))
+    body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), server_default=func.now()
+    )
+
+    user: Mapped["Profile"] = relationship()  # noqa: F821

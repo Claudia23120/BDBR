@@ -41,6 +41,11 @@ class Settings(BaseSettings):
     # Vercel Cron sends this as "Authorization: Bearer <secret>"
     cron_secret: str = ""
 
+    # Web Push (VAPID). Generate once with `python -m app.scripts.generate_vapid_keys`
+    vapid_public_key: str = ""
+    vapid_private_key: str = ""
+    vapid_subject: str = "mailto:admin@example.org"
+
     resend_api_key: str = ""
     email_from: str = ""
 
@@ -52,6 +57,10 @@ class Settings(BaseSettings):
     @property
     def on_vercel(self) -> bool:
         return bool(self.vercel)
+
+    @property
+    def push_configured(self) -> bool:
+        return bool(self.vapid_public_key and self.vapid_private_key)
 
     @property
     def effective_api_prefix(self) -> str:

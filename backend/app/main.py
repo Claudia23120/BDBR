@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import (
     birthdays,
+    comments,
     events,
     files,
     groups,
@@ -11,6 +12,7 @@ from app.api import (
     me,
     members,
     music,
+    push,
     rehearsals,
     users,
 )
@@ -39,12 +41,14 @@ def create_app() -> FastAPI:
     app.include_router(me.router, prefix=prefix)
     app.include_router(members.router, prefix=prefix)
     app.include_router(events.router, prefix=prefix)
+    app.include_router(comments.router, prefix=prefix)
     app.include_router(files.router, prefix=prefix)
     app.include_router(birthdays.router, prefix=prefix)
     app.include_router(groups.router, prefix=prefix)
     app.include_router(rehearsals.router, prefix=prefix)
     app.include_router(music.router, prefix=prefix)
     app.include_router(internal.router, prefix=prefix)
+    app.include_router(push.router, prefix=prefix)
     app.include_router(users.router, prefix=prefix)
     return app
 

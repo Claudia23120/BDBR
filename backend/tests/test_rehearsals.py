@@ -499,3 +499,67 @@ def test_profile_stats_and_director_flag(client, db, director, member):
     assert stats["rehearsals_attended"] == 1 and stats["rehearsals_missing"] == 2
     assert client.get("/me", headers=headers(director)).json()["is_music_director"] is True
     assert client.get("/me", headers=headers(member)).json()["is_music_director"] is False
+
+
+# --- cancelling ------------------------------------------------------------------------------
+
+
+def test_a_director_cancels_and_reopens_a_day(client, db, day, director, member):
+    anna = add_profile(db, "Anna")
+    sign_up(client, day, anna)
+    h = headers(director)
+
+    cancelled = client.put(f"/rehearsals/{day.id}/cancel", headers=h)
+    assert cancelled.status_code == 200 and cancelled.json()["cancelled"] is True
+    assert mine(client, day, anna)["me"]["state"] == "cancelled"
+    assert mine(client, day, member)["me"]["state"] == "cancelled"
+    assert client.put(f"/rehearsals/{day.id}/cancel", headers=h).status_code == 200  # idempotent
+
+    reopened = client.delete(f"/rehearsals/{day.id}/cancel", headers=h)
+    assert reopened.status_code == 200 and reopened.json()["cancelled"] is False
+    assert mine(client, day, anna)["me"]["state"] == "going"
+    assert mine(client, day, member)["me"]["state"] == "open"
+
+
+def test_nobody_can_sign_up_to_a_cancelled_day(client, db, day, director, member):
+    client.put(f"/rehearsals/{day.id}/cancel", headers=headers(director))
+    assert sign_up(client, day, member).status_code == 409
+    response = client.put(
+        f"/rehearsals/{day.id}/signups/{member.id}", headers=headers(director)
+    )
+    assert response.status_code == 409
+
+
+def test_only_directors_cancel_and_validated_days_cannot_be_cancelled(
+    client, db, day, director, member, admin
+):
+    for who in (member, admin):
+        assert client.put(f"/rehearsals/{day.id}/cancel", headers=headers(who)).status_code == 403
+        assert (
+            client.delete(f"/rehearsals/{day.id}/cancel", headers=headers(who)).status_code == 403
+        )
+    done = add_rehearsal(db, PAST)
+    sign(db, done, add_profile(db, "Anna"), attended=True)
+    h = headers(director)
+    assert client.post(f"/rehearsals/{done.id}/validate", headers=h).status_code == 200
+    assert client.put(f"/rehearsals/{done.id}/cancel", headers=h).status_code == 409
+
+
+def test_a_cancelled_day_cannot_be_validated_and_can_be_deleted(client, db, director):
+    old = add_rehearsal(db, PAST)
+    sign(db, old, add_profile(db, "Anna"), attended=True)
+    h = headers(director)
+    client.put(f"/rehearsals/{old.id}/cancel", headers=h)
+    assert client.post(f"/rehearsals/{old.id}/validate", headers=h).status_code == 409
+    assert client.delete(f"/rehearsals/{old.id}", headers=h).status_code == 204
+
+
+def test_cancelling_tells_those_signed_up_by_push(client, db, day, director, pushbox):
+    anna = add_profile(db, "Anna")
+    quiet = add_profile(db, "Quiet", notify_rehearsals=False)
+    sign_up(client, day, anna)
+    sign_up(client, day, quiet)
+    client.put(f"/rehearsals/{day.id}/cancel", headers=headers(director))
+    assert pushbox.users() == [str(anna.id)] and pushbox.sent[0].title == "Assaig cancel·lat"
+    client.put(f"/rehearsals/{day.id}/cancel", headers=headers(director))  # already cancelled
+    assert len(pushbox.sent) == 1

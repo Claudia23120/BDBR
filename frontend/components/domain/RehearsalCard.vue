@@ -16,7 +16,7 @@ const { me } = useAuth()
 </script>
 
 <template>
-  <article class="card" :class="{ 'card--past': rehearsal.is_past }">
+  <article class="card" :class="{ 'card--past': rehearsal.is_past || rehearsal.cancelled }">
     <div class="date">
       <b>{{ date.day }}</b>
       <span>{{ monthShort(date.monthIndex) }}</span>

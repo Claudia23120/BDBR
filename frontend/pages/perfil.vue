@@ -70,6 +70,18 @@ const notifications = [
   { key: 'notify_rehearsals', label: 'profile.notifyRehearsals' },
 ] as const
 
+const push = usePush()
+const pushFailed = ref(false)
+onMounted(push.refresh)
+async function togglePush(on: boolean) {
+  pushFailed.value = false
+  try {
+    await (on ? push.enable() : push.disable())
+  } catch {
+    pushFailed.value = true
+  }
+}
+
 async function logout() {
   await signOut()
   await navigateTo('/login')
@@ -229,6 +241,21 @@ async function logout() {
               :label="t(n.label)"
               @update:model-value="patch({ [n.key]: $event })"
             />
+            <div v-if="push.state.value !== 'unavailable' && push.state.value !== 'checking'" class="push">
+              <BaseToggle
+                v-if="push.state.value === 'on' || push.state.value === 'off'"
+                row
+                :model-value="push.state.value === 'on'"
+                :disabled="push.busy.value"
+                :label="t('push.toggle')"
+                @update:model-value="togglePush"
+              />
+              <p v-else class="note-italic">{{ t(`push.${push.state.value}`) }}</p>
+              <p v-if="pushFailed" role="alert" class="note-italic">{{ t('push.failed') }}</p>
+              <p v-else-if="push.state.value === 'on' || push.state.value === 'off'" class="note-italic">
+                {{ t('push.hint') }}
+              </p>
+            </div>
           </BaseCard>
         </div>
       </div>
@@ -237,6 +264,9 @@ async function logout() {
 </template>
 
 <style scoped>
+.push {
+  margin-top: 14px;
+}
 .cols {
   display: flex;
   flex-wrap: wrap;

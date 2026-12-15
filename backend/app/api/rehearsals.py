@@ -2,7 +2,7 @@ import uuid
 from datetime import UTC, date, datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -24,9 +24,13 @@ from app.schemas.music import (
     WalkIn,
 )
 from app.services import music
+from app.services.email import deliver
+from app.services.notifications import rehearsal_cancelled_pushes
+from app.services.push import PushSender, get_push_sender
 
 router = APIRouter(prefix="/rehearsals", tags=["rehearsals"])
 Db = Annotated[Session, Depends(get_db)]
+Pusher = Annotated[PushSender, Depends(get_push_sender)]
 
 
 # --- helpers -----------------------------------------------------------------------------------
@@ -73,7 +77,9 @@ def _out(db: Session, rehearsal: Rehearsal, me: Profile, ctx: tuple[dict, set, s
     mine = db.get(RehearsalSignup, (rehearsal.id, me.id))
     signed = any(p.id == me.id for p in profiles)
 
-    if signed:
+    if rehearsal.cancelled_at is not None:
+        state = "cancelled"
+    elif signed:
         state = "going"
     elif _is_past(rehearsal):
         state = "closed"
@@ -87,6 +93,7 @@ def _out(db: Session, rehearsal: Rehearsal, me: Profile, ctx: tuple[dict, set, s
         location=rehearsal.location,
         is_past=_is_past(rehearsal),
         validated=rehearsal.validated_at is not None,
+        cancelled=rehearsal.cancelled_at is not None,
         count=occ.total,
         seats=Seats(
             general_filled=occ.general_filled,
@@ -111,6 +118,8 @@ def _invalidate(rehearsal: Rehearsal) -> None:
 
 def _sign_up(db: Session, rehearsal: Rehearsal, person: Profile) -> None:
     """Apply the seat rules for `person` and sign them up. The caller holds the row lock."""
+    if rehearsal.cancelled_at is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "rehearsal_cancelled")
     if db.get(RehearsalSignup, (rehearsal.id, person.id)) is not None:
         return  # already in: nothing to do
     counts, good, directors = _context(db)
@@ -210,6 +219,34 @@ def update_rehearsal(
     return _out(db, rehearsal, director, _context(db))
 
 
+@router.put("/{rehearsal_id}/cancel", response_model=RehearsalOut)
+def cancel_rehearsal(
+    rehearsal_id: uuid.UUID,
+    director: MusicDirector,
+    db: Db,
+    background: BackgroundTasks,
+    pusher: Pusher,
+):
+    rehearsal = _get(db, rehearsal_id, lock=True)
+    if rehearsal.validated_at is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "rehearsal_validated")
+    if rehearsal.cancelled_at is None:
+        rehearsal.cancelled_at = datetime.now(UTC)
+        db.commit()
+        if not _is_past(rehearsal):
+            deliver(background, pusher, rehearsal_cancelled_pushes(db, rehearsal))
+    return _out(db, rehearsal, director, _context(db))
+
+
+@router.delete("/{rehearsal_id}/cancel", response_model=RehearsalOut)
+def reopen_rehearsal(rehearsal_id: uuid.UUID, director: MusicDirector, db: Db):
+    rehearsal = _get(db, rehearsal_id, lock=True)
+    if rehearsal.cancelled_at is not None:
+        rehearsal.cancelled_at = None
+        db.commit()
+    return _out(db, rehearsal, director, _context(db))
+
+
 @router.delete("/{rehearsal_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_rehearsal(rehearsal_id: uuid.UUID, _director: MusicDirector, db: Db):
     rehearsal = _get(db, rehearsal_id)
@@ -280,6 +317,8 @@ def roll_call(rehearsal_id: uuid.UUID, director: MusicDirector, db: Db):
 
 
 def _ensure_started(rehearsal: Rehearsal) -> None:
+    if rehearsal.cancelled_at is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "rehearsal_cancelled")
     if rehearsal.rehearsal_date > clock.today():
         raise HTTPException(status.HTTP_409_CONFLICT, "rehearsal_not_started")
 

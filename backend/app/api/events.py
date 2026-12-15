@@ -25,13 +25,21 @@ from app.schemas.events import (
 )
 from app.services.email import EmailSender, deliver, get_email_sender
 from app.services.ics import build_calendar
-from app.services.notifications import event_changed_messages, event_created_messages, snapshot
+from app.services.notifications import (
+    event_changed_messages,
+    event_changed_pushes,
+    event_created_messages,
+    event_created_pushes,
+    snapshot,
+)
+from app.services.push import PushSender, get_push_sender
 from app.services.storage import Storage, get_optional_storage
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["events"])
 Db = Annotated[Session, Depends(get_db)]
 Sender = Annotated[EmailSender, Depends(get_email_sender)]
+Pusher = Annotated[PushSender, Depends(get_push_sender)]
 
 
 # --- helpers ---------------------------------------------------------------------------------
@@ -97,8 +105,6 @@ def _detail(db: Session, event: Event, me_id: uuid.UUID) -> EventDetail:
         **summary.model_dump(),
         meeting_point=event.meeting_point,
         agenda=[line.strip() for line in (event.agenda or "").splitlines() if line.strip()],
-        latitude=event.latitude,
-        longitude=event.longitude,
         responsibles=[PersonOut.model_validate(r.user) for r in event.responsibles],
         schedule=[ScheduleItem.model_validate(item) for item in event.schedule],
         attendees=[AttendeeOut.model_validate(p) for p in attendees],
@@ -230,7 +236,12 @@ def _ics_response(body: str, filename: str) -> Response:
 
 @router.post("/events", response_model=EventDetail, status_code=status.HTTP_201_CREATED)
 def create_event(
-    body: EventCreate, admin: AdminUser, db: Db, background: BackgroundTasks, sender: Sender
+    body: EventCreate,
+    admin: AdminUser,
+    db: Db,
+    background: BackgroundTasks,
+    sender: Sender,
+    pusher: Pusher,
 ):
     is_bolo = body.kind == "bolo"
     event = Event(
@@ -238,8 +249,6 @@ def create_event(
         title=body.title.strip(),
         description=body.description,
         location=body.location,
-        latitude=body.latitude,
-        longitude=body.longitude,
         event_date=body.event_date,
         start_time=body.start_time,
         end_time=body.end_time,
@@ -256,6 +265,7 @@ def create_event(
     if body.notify:
         # Built now (cheap), sent after the response so creating never waits on the mail provider
         deliver(background, sender, event_created_messages(db, event))
+        deliver(background, pusher, event_created_pushes(db, event))
     return _detail(db, event, admin.id)
 
 
@@ -267,6 +277,7 @@ def update_event(
     db: Db,
     background: BackgroundTasks,
     sender: Sender,
+    pusher: Pusher,
 ):
     event = _get_event(db, event_id)
     before = snapshot(event)
@@ -277,12 +288,6 @@ def update_event(
     for field in ("title", "event_date", "status", "description", "location"):
         if field in changes and changes[field] is None:
             changes.pop(field)  # non-nullable columns ignore an explicit null
-    if "latitude" in changes or "longitude" in changes:
-        lat, lng = changes.get("latitude"), changes.get("longitude")
-        if (lat is None) != (lng is None):
-            raise HTTPException(
-                422, "latitude and longitude go together"
-            )
     is_bolo = event.kind == "bolo"
     if not is_bolo:
         changes.pop("meeting_point", None)
@@ -298,6 +303,7 @@ def update_event(
     db.commit()
     if snapshot(event) != before:
         deliver(background, sender, event_changed_messages(db, event))
+        deliver(background, pusher, event_changed_pushes(db, event))
     return _detail(db, event, admin.id)
 
 

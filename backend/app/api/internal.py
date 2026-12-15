@@ -8,6 +8,7 @@ from app.core import clock
 from app.core.settings import get_settings
 from app.db import get_db
 from app.services.email import EmailSender, get_email_sender
+from app.services.push import PushSender, get_push_sender
 from app.services.reminders import send_rehearsal_reminders
 
 router = APIRouter(prefix="/internal", tags=["internal"])
@@ -24,6 +25,7 @@ def require_cron_secret(authorization: Annotated[str | None, Header()] = None) -
 def rehearsal_reminders(
     db: Annotated[Session, Depends(get_db)],
     sender: Annotated[EmailSender, Depends(get_email_sender)],
+    push: Annotated[PushSender, Depends(get_push_sender)],
 ):
     """Vercel Cron calls this daily. Safe to call twice: nobody is emailed twice."""
-    return {"sent": send_rehearsal_reminders(db, sender, clock.today())}
+    return {"sent": send_rehearsal_reminders(db, sender, clock.today(), push)}

@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 MemberType = Literal["titular", "supporter"]
 # What the requesting member can do about a day. Never says why (priority / good level).
-SeatState = Literal["going", "open", "priority_only", "full", "closed"]
+SeatState = Literal["going", "open", "priority_only", "full", "closed", "cancelled"]
 MyStatus = Literal["none", "going", "attended", "pending_validation", "absent"]
 
 
@@ -36,6 +36,7 @@ class RehearsalOut(BaseModel):
     location: str
     is_past: bool
     validated: bool
+    cancelled: bool
     count: int
     seats: Seats
     attendees: list[RehearsalAttendee]

@@ -2,7 +2,7 @@ import uuid
 from datetime import date, datetime, time
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 EventKind = Literal["bolo", "meeting"]
 EventStatus = Literal["open", "cancelled"]
@@ -36,6 +36,22 @@ class FileOut(BaseModel):
     created_at: datetime
 
 
+class CommentCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    body: str = Field(min_length=1, max_length=2000)
+
+
+class CommentOut(BaseModel):
+    id: uuid.UUID
+    user_id: uuid.UUID
+    first_name: str
+    last_name: str
+    body: str
+    created_at: datetime
+    can_delete: bool
+
+
 class EventSummary(BaseModel):
     id: uuid.UUID
     kind: EventKind
@@ -54,8 +70,6 @@ class EventSummary(BaseModel):
 class EventDetail(EventSummary):
     meeting_point: str | None
     agenda: list[str]
-    latitude: float | None
-    longitude: float | None
     responsibles: list[PersonOut]
     schedule: list[ScheduleItem]
     attendees: list[AttendeeOut]
@@ -68,8 +82,6 @@ class _EventFields(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     description: str = Field(default="", max_length=5000)
     location: str = Field(default="", max_length=200)
-    latitude: float | None = Field(default=None, ge=-90, le=90)
-    longitude: float | None = Field(default=None, ge=-180, le=180)
     event_date: date
     start_time: time | None = None
     end_time: time | None = None
@@ -77,12 +89,6 @@ class _EventFields(BaseModel):
     agenda: str | None = Field(default=None, max_length=5000)
     responsible_ids: list[uuid.UUID] = Field(default_factory=list, max_length=30)
     schedule: list[ScheduleItem] = Field(default_factory=list, max_length=40)
-
-    @model_validator(mode="after")
-    def _coordinates_come_in_pairs(self):
-        if (self.latitude is None) != (self.longitude is None):
-            raise ValueError("latitude and longitude go together")
-        return self
 
 
 class EventCreate(_EventFields):
@@ -97,8 +103,6 @@ class EventUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=200)
     description: str | None = Field(default=None, max_length=5000)
     location: str | None = Field(default=None, max_length=200)
-    latitude: float | None = Field(default=None, ge=-90, le=90)
-    longitude: float | None = Field(default=None, ge=-180, le=180)
     event_date: date | None = None
     start_time: time | None = None
     end_time: time | None = None

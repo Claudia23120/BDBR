@@ -117,6 +117,19 @@ class FakeMailbox:
         return sorted(m.to for m in self.sent)
 
 
+class FakePush:
+    """Stands in for Web Push: records every notification that would have been sent."""
+
+    def __init__(self) -> None:
+        self.sent: list = []
+
+    def send(self, messages) -> None:
+        self.sent.extend(messages)
+
+    def users(self) -> list:
+        return sorted(str(m.user_id) for m in self.sent)
+
+
 def add_group(db: Session, name: str = "Música", **kwargs):
     from app.models import Group
     from app.services.groups import slugify

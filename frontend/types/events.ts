@@ -35,11 +35,17 @@ export interface EventFile {
   created_at: string
 }
 
+export interface EventComment extends Person {
+  id: string
+  user_id: string
+  body: string
+  created_at: string
+  can_delete: boolean
+}
+
 export interface EventDetail extends EventSummary {
   meeting_point: string | null
   agenda: string[]
-  latitude: number | null
-  longitude: number | null
   responsibles: Person[]
   schedule: { time: string; text: string }[]
   attendees: Attendee[]

@@ -27,9 +27,6 @@ const form = reactive({
 })
 const responsibleIds = ref<string[]>([])
 const schedule = ref<{ time: string; text: string }[]>([{ time: '', text: '' }])
-const coords = ref<{ lat: number; lng: number } | null>(null)
-const search = ref('')
-const searchState = ref<'idle' | 'notFound' | 'error'>('idle')
 const notify = ref(true)
 const busy = ref(false)
 const failed = ref(false)
@@ -58,8 +55,6 @@ onMounted(async () => {
   schedule.value = event.schedule.length
     ? event.schedule.map((s) => ({ time: hhmm(s.time), text: s.text }))
     : [{ time: '', text: '' }]
-  if (event.latitude != null && event.longitude != null)
-    coords.value = { lat: event.latitude, lng: event.longitude }
 })
 
 const isBolo = computed(() => kind.value === 'bolo')
@@ -80,21 +75,6 @@ const pickable = computed(() => [
 function addResponsible() {
   if (pickResponsible.value) responsibleIds.value.push(pickResponsible.value)
   pickResponsible.value = ''
-}
-
-async function findPlace() {
-  searchState.value = 'idle'
-  if (!search.value.trim()) return
-  try {
-    const found = await $fetch<{ lat: string; lon: string }[]>(
-      'https://nominatim.openstreetmap.org/search',
-      { query: { format: 'json', limit: 1, q: search.value, 'accept-language': 'ca' } },
-    )
-    if (!found.length) searchState.value = 'notFound'
-    else coords.value = { lat: Number(found[0].lat), lng: Number(found[0].lon) }
-  } catch {
-    searchState.value = 'error'
-  }
 }
 
 const preview = computed(() => {
@@ -124,8 +104,6 @@ async function submit() {
     title: form.title,
     description: form.description,
     location: form.location,
-    latitude: coords.value?.lat ?? null,
-    longitude: coords.value?.lng ?? null,
     event_date: form.event_date,
     start_time: form.start_time || null,
     end_time: isBolo.value ? null : form.end_time || null,
@@ -224,24 +202,6 @@ async function submit() {
                   <button type="button" :aria-label="t('create.removePoint')" @click="schedule.splice(i, 1)">×</button>
                 </div>
                 <BaseButton variant="ghost" size="sm" @click="schedule.push({ time: '', text: '' })">{{ t('create.addPoint') }}</BaseButton>
-              </BaseCard>
-
-              <BaseCard>
-                <div class="num">{{ t('create.bolo') }}</div>
-                <h3 class="title-s">{{ t('events.map') }}</h3>
-                <div class="searchrow">
-                  <FormField id="search" v-model="search" :label="t('create.searchPlace')" :placeholder="t('create.searchPlaceholder')" />
-                  <BaseButton variant="ghost" @click="findPlace">{{ t('create.search') }}</BaseButton>
-                </div>
-                <p v-if="searchState === 'notFound'" role="alert" class="note-italic">{{ t('create.notFound') }}</p>
-                <p v-if="searchState === 'error'" role="alert" class="note-italic">{{ t('create.searchError') }}</p>
-                <div v-if="coords" class="mapbox">
-                  <EventMap :lat="coords.lat" :lng="coords.lng" :label="t('events.mapLabel', { place: search || form.location })" />
-                </div>
-                <p v-if="coords" class="mapnote">
-                  <BaseButton variant="ghost" size="sm" @click="coords = null">{{ t('create.removeMap') }}</BaseButton>
-                </p>
-                <p v-else class="note-italic">{{ t('create.noMap') }}</p>
               </BaseCard>
             </template>
 
@@ -351,18 +311,13 @@ async function submit() {
   font-size: 20px;
   cursor: pointer;
 }
-.row2,
-.searchrow {
+.row2 {
   display: flex;
   gap: 10px;
   align-items: flex-end;
 }
-.row2 :deep(.field),
-.searchrow :deep(.field) {
+.row2 :deep(.field) {
   flex: 1;
-}
-.searchrow :deep(.field) {
-  margin-bottom: 0;
 }
 .hr {
   display: grid;
@@ -388,13 +343,6 @@ async function submit() {
   color: var(--color-crimson-accent);
   font-size: 20px;
   cursor: pointer;
-}
-.mapbox {
-  margin-top: 14px;
-  border: var(--border);
-}
-.mapnote {
-  margin-top: 10px;
 }
 .queue li {
   display: flex;

@@ -12,8 +12,6 @@ BOLO = {
     "end_time": "22:00",
     "location": "Barri Gòtic",
     "meeting_point": "Plaça de Sant Jaume",
-    "latitude": 41.3825,
-    "longitude": 2.177,
 }
 
 
@@ -77,11 +75,6 @@ def test_responsibles_must_be_active_titulars(client, admin, db):
         pid = getattr(person, "id", person)
         body = {**BOLO, "responsible_ids": [str(pid)]}
         assert client.post("/events", json=body, headers=headers(admin)).status_code == 422
-
-
-def test_coordinates_go_together(client, admin):
-    body = {**BOLO, "longitude": None}
-    assert client.post("/events", json=body, headers=headers(admin)).status_code == 422
 
 
 def test_admin_edits_and_cancels(client, admin, db):
