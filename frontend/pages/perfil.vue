@@ -75,7 +75,7 @@ async function logout() {
             <StatusTag tone="ok">{{ t(`memberType.${me.member_type}`) }}</StatusTag>
             <p v-if="sinceYear" class="since">{{ t('profile.since', { year: sinceYear }) }}</p>
           </div>
-          <BaseButton variant="ghost" block @click="logout">{{ t('profile.logout') }}</BaseButton>
+          <BaseButton variant="ghost" block class="logout" @click="logout">{{ t('profile.logout') }}</BaseButton>
         </div>
 
         <div class="right">
@@ -216,7 +216,8 @@ async function logout() {
 }
 @media (max-width: 767px) {
   .cols {
-    gap: 16px;
+    /* every block already carries its own bottom margin */
+    gap: 0;
   }
   .id {
     padding: 22px 18px;
@@ -225,12 +226,21 @@ async function logout() {
   .grid2 {
     grid-template-columns: minmax(0, 1fr);
   }
-  .left {
-    order: 1;
-  }
+  /* Identity card first, then the forms, "Surt" last (as in the prototype) */
+  .left,
   .right {
-    order: 0;
-    flex-basis: 100%;
+    display: contents;
+  }
+  .id,
+  .right > *,
+  .logout {
+    flex: 0 0 100%;
+  }
+  .id {
+    order: -1;
+  }
+  .logout {
+    order: 1;
   }
 }
 </style>
