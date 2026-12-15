@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     r2_access_key_id: str = ""
     r2_secret_access_key: str = ""
     r2_bucket: str = ""
+    # "auto" for Cloudflare R2; other S3-compatible services need their real region
+    r2_region: str = "auto"
     r2_presign_expires_seconds: int = Field(default=300, ge=30, le=3600)
 
     upload_max_size_mb: int = Field(default=25, ge=1)

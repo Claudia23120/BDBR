@@ -17,7 +17,8 @@ class StoredObject:
 
 
 class Storage:
-    """Cloudflare R2 through its S3-compatible API. Keys never leave the backend."""
+    """Object storage through the S3 API (Cloudflare R2, Backblaze B2, ...). Keys never leave
+    the backend."""
 
     def __init__(self) -> None:
         settings = get_settings()
@@ -28,8 +29,14 @@ class Storage:
             endpoint_url=settings.r2_endpoint,
             aws_access_key_id=settings.r2_access_key_id,
             aws_secret_access_key=settings.r2_secret_access_key,
-            region_name="auto",
-            config=Config(signature_version="s3v4", s3={"addressing_style": "path"}),
+            region_name=settings.r2_region,
+            config=Config(
+                signature_version="s3v4",
+                s3={"addressing_style": "path"},
+                # Recent boto3 adds checksum headers that R2/B2 presigned PUTs don't expect
+                request_checksum_calculation="when_required",
+                response_checksum_validation="when_required",
+            ),
         )
 
     def presign_put(self, key: str, content_type: str, size: int) -> str:

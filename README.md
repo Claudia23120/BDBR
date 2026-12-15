@@ -44,6 +44,15 @@ Els arxius dels bolos i reunions es pugen directament del navegador a R2 amb URL
 
 Tipus permesos i mida màxima: `UPLOAD_ALLOWED_EXTENSIONS` i `UPLOAD_MAX_SIZE_MB`. El backend valida extensió, tipus MIME, mida i la capçalera real de l'arxiu.
 
+### Alternativa sense targeta: Backblaze B2
+
+El codi funciona amb qualsevol servei compatible amb S3. Amb Backblaze B2 (10 GB gratuïts):
+
+1. Crea un compte a backblaze.com i un **bucket privat** (*Buckets → Create a Bucket*). A la pàgina del bucket hi veus l'**Endpoint** (p. ex. `s3.eu-central-003.backblazeb2.com`); la part `eu-central-003` és la regió.
+2. A *Application Keys* crea una clau amb accés **Read and Write** limitat a aquest bucket. Et dóna el *keyID* i l'*applicationKey* (només es mostra un cop).
+3. Al `.env`: `R2_ENDPOINT=https://<endpoint>`, `R2_REGION=<regió>`, `R2_ACCESS_KEY_ID=<keyID>`, `R2_SECRET_ACCESS_KEY=<applicationKey>`, `R2_BUCKET=<nom del bucket>`.
+4. Al bucket, *CORS Rules*: permet `PUT` des del teu origen (`http://localhost:3000`) amb la capçalera `Content-Type`.
+
 ## Tests sense Docker
 
 ```bash
