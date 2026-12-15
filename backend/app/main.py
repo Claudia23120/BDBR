@@ -14,12 +14,14 @@ from app.api import (
     users,
 )
 from app.core.settings import get_settings
+from app.jobs import lifespan
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(
         title="BDBR Intranet API",
+        lifespan=lifespan,
         # No public API docs in production: the intranet is private.
         docs_url=None if settings.is_prod else "/docs",
         redoc_url=None,

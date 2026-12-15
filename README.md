@@ -31,6 +31,10 @@ El backend envia correus amb Resend quan es crea un bolo o una reunió (si l'int
 3. Al `.env`: `RESEND_API_KEY` i `EMAIL_FROM` (p. ex. `Ball de Diables Revenedors <avisos@el-teu-domini.cat>`). El logo dels correus és `<FRONTEND_URL>/img/logo-ocre.png`: només es veurà als clients de correu quan `FRONTEND_URL` sigui una adreça pública (amb `localhost` els correus arriben, però sense imatge).
 4. Per a la invitació i la recuperació de contrasenya, mira `emails/LLEGEIX-ME.md`.
 
+### Recordatori d'assaig
+
+Cada dia a les 18:00 (hora de Barcelona) el backend envia, a qui estigui apuntat a l'assaig del dia següent, el recordatori (plantilla 4). Cadascú el pot desactivar des del perfil, i un registre (`rehearsal_reminders`) evita enviar-lo dues vegades encara que hi hagi més d'un servidor. Es pot desactivar el programador amb `SCHEDULER_ENABLED=false`.
+
 ## Arxius (Cloudflare R2)
 
 Els arxius dels bolos i reunions es pugen directament del navegador a R2 amb URLs prefirmades; les claus mai surten del backend.

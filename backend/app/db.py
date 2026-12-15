@@ -32,9 +32,13 @@ def get_engine() -> Engine:
     return _engine
 
 
-def get_db() -> Iterator[Session]:
+def get_session_factory() -> sessionmaker[Session]:
     global _session_factory
     if _session_factory is None:
         _session_factory = sessionmaker(bind=get_engine(), expire_on_commit=False)
-    with _session_factory() as session:
+    return _session_factory
+
+
+def get_db() -> Iterator[Session]:
+    with get_session_factory()() as session:
         yield session

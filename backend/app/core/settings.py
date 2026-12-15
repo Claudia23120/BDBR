@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     r2_region: str = "auto"
     r2_presign_expires_seconds: int = Field(default=300, ge=30, le=3600)
 
+    # Runs the daily rehearsal reminders inside the backend process
+    scheduler_enabled: bool = True
+
     resend_api_key: str = ""
     email_from: str = ""
 
