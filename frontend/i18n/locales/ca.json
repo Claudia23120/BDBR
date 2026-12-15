@@ -51,7 +51,8 @@
     "myProfile": "El meu perfil",
     "events": "Bolos",
     "calendar": "Calendari",
-    "calendarShort": "Agenda"
+    "calendarShort": "Agenda",
+    "groups": "Grups"
   },
   "memberType": {
     "titular": "Titular",
@@ -319,5 +320,42 @@
       "upload": "{name}: no s'ha pogut pujar. Torna-ho a provar.",
       "storage": "L'emmagatzematge d'arxius encara no està configurat."
     }
+  },
+  "groups": {
+    "kicker": "Junta · Gestió",
+    "title": "Grups de treball",
+    "mobileTitle": "Grups",
+    "mobileSubtitle": "Gestió de la junta",
+    "lead": "La junta decideix qui forma cada grup i qui el pot veure.",
+    "note": "Només visible per a la junta.",
+    "noteText": "Els membres només veuen els grups oberts. Un grup privat només el veuen els seus membres i la junta.",
+    "list": "Grups",
+    "selected": "Grup seleccionat",
+    "newGroup": "+ Nou grup",
+    "closeNew": "Tanca",
+    "newTitle": "Nou grup",
+    "name": "Nom del grup",
+    "namePlaceholder": "Ex.: Comunicació",
+    "description": "Descripció",
+    "whoSees": "Qui el pot veure",
+    "onlyGroup": "Només grup i junta",
+    "everybody": "Tothom",
+    "create": "Crea el grup",
+    "members": "{n} membres",
+    "visPrivate": "Només grup i junta",
+    "visOpen": "Visible per a tothom",
+    "visPrivateLong": "Només el grup i la junta",
+    "visOpenLong": "Visible per a tota la colla",
+    "directorsLine": "Directors de música: {n} de {max}. Només els directors poden crear assajos i validar l'assistència.",
+    "membersTitle": "Membres del grup",
+    "empty": "Encara no hi ha ningú en aquest grup.",
+    "director": "Director",
+    "remove": "Treu",
+    "addTitle": "Afegeix membres",
+    "search": "Cerca per nom",
+    "nobodyToAdd": "No queda ningú per afegir.",
+    "errorDirectors": "Un grup només pot tenir {max} directors. Treu-ne un abans d'afegir-ne un altre.",
+    "errorName": "Ja existeix un grup amb aquest nom.",
+    "errorNameEmpty": "Posa un nom al grup."
   }
 }

@@ -63,6 +63,10 @@ const fullName = computed(() => `${me.value?.first_name ?? ''} ${me.value?.last_
             <rect x="4" y="5" width="16" height="15" />
             <path d="M4 10h16M9 3v4M15 3v4" />
           </template>
+          <template v-else-if="item.key === 'groups'">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
+          </template>
           <template v-else-if="item.key === 'members'">
             <circle cx="9" cy="9" r="3" />
             <circle cx="17" cy="10" r="2.4" />

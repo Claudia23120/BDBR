@@ -7,8 +7,16 @@ describe('navItemsFor', () => {
     expect(navItemsFor('normal').map((i) => i.key)).toEqual(['events', 'calendar', 'members', 'profile'])
   })
 
-  it('keeps admin-only screens out of the menu', () => {
-    expect(navItemsFor('admin').map((i) => i.key)).not.toContain('users')
+  it('shows Grups only to the junta', () => {
+    expect(navItemsFor('admin').map((i) => i.key)).toEqual([
+      'events',
+      'calendar',
+      'members',
+      'groups',
+      'profile',
+    ])
+    expect(navItemsFor('normal').map((i) => i.key)).not.toContain('groups')
+    expect(navItemsFor(undefined).map((i) => i.key)).not.toContain('groups')
   })
 })
 

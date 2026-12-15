@@ -9,9 +9,8 @@ export interface NavItem {
 }
 
 // Only entries the user can actually use (permissions are enforced by the API too).
-// Admin-only screens will get their entry here when they exist (e.g. Grups).
-export function navItemsFor(_role?: 'normal' | 'admin'): NavItem[] {
-  return [
+export function navItemsFor(role?: 'normal' | 'admin'): NavItem[] {
+  const items: NavItem[] = [
     { key: 'events', to: '/bolos', labelKey: 'nav.events', match: ['/bolos', '/reunions', '/crea'] },
     {
       key: 'calendar',
@@ -29,6 +28,11 @@ export function navItemsFor(_role?: 'normal' | 'admin'): NavItem[] {
     },
     { key: 'profile', to: '/perfil', labelKey: 'nav.profile', match: ['/perfil'] },
   ]
+  // Only the junta manages groups; the API enforces it too
+  if (role === 'admin') {
+    items.splice(3, 0, { key: 'groups', to: '/grups', labelKey: 'nav.groups', match: ['/grups'] })
+  }
+  return items
 }
 
 export const isNavActive = (item: NavItem, path: string) =>
