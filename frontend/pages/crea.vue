@@ -128,7 +128,7 @@ async function submit() {
     longitude: coords.value?.lng ?? null,
     event_date: form.event_date,
     start_time: form.start_time || null,
-    end_time: form.end_time || null,
+    end_time: isBolo.value ? null : form.end_time || null,
     meeting_point: isBolo.value ? form.meeting_point || null : null,
     agenda: isBolo.value ? null : form.agenda || null,
     responsible_ids: isBolo.value ? responsibleIds.value : [],
@@ -196,7 +196,6 @@ async function submit() {
                     <FormField id="point" v-model="form.meeting_point" :label="t('events.meetingPoint')" :placeholder="t('create.pointPlaceholder')" />
                   </div>
                   <FormField id="from" v-model="form.start_time" type="time" :label="t('create.callFrom')" />
-                  <FormField id="until" v-model="form.end_time" type="time" :label="t('create.callUntil')" />
                 </div>
               </BaseCard>
 

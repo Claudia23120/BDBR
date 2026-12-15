@@ -61,7 +61,7 @@ const { me } = useAuth()
         {{ t(rehearsal.is_past || hasStarted(rehearsal.rehearsal_date) ? 'music.rollCall' : 'music.manage') }}
       </BaseButton>
       <BaseButton
-        v-else
+        v-if="!rehearsal.is_past"
         :variant="button.variant"
         :disabled="button.disabled || busy"
         @click="emit('toggle')"
@@ -209,6 +209,7 @@ const { me } = useAuth()
   flex: 0 0 auto;
   display: flex;
   align-items: center;
+  gap: 8px;
   padding: 20px 24px 20px 0;
 }
 
@@ -261,12 +262,18 @@ const { me } = useAuth()
   .cta {
     flex-basis: 100%;
     padding: 0;
+    gap: 0;
+    align-items: stretch;
     border-top: var(--border);
   }
   .cta :deep(.btn) {
-    width: 100%;
+    flex: 1 1 0;
+    width: auto;
     min-height: 50px;
     border: 0;
+  }
+  .cta :deep(.btn + .btn) {
+    border-left: var(--border);
   }
   .cta :deep(.btn--ghost) {
     background: var(--color-linen-dark);
