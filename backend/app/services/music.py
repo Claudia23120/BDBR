@@ -7,13 +7,15 @@ from datetime import date
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import MusicMemberFlag, Profile, Rehearsal, RehearsalSignup
+from app.models import Group, GroupMember, MusicMemberFlag, Profile, Rehearsal, RehearsalSignup
+from app.services.groups import MUSIC_SLUG
 
 SEATS_GENERAL = 3
 SEATS_RESERVED = 3
 SEATS_SUPPORTER = 1
 SEATS_TITULAR = SEATS_GENERAL + SEATS_RESERVED
-SEATS_TOTAL = SEATS_TITULAR + SEATS_SUPPORTER
+SEATS_DIRECTOR = 1
+SEATS_TOTAL = SEATS_TITULAR + SEATS_SUPPORTER + SEATS_DIRECTOR
 MIN_REHEARSALS_PER_YEAR = 3
 
 
@@ -37,6 +39,21 @@ def good_level_ids(db: Session) -> set[uuid.UUID]:
     return set(db.scalars(select(MusicMemberFlag.user_id).where(MusicMemberFlag.good_level)))
 
 
+def director_ids(db: Session) -> set[uuid.UUID]:
+    """Music directors: the first one signed up to a day takes the extra director seat."""
+    return set(
+        db.scalars(
+            select(GroupMember.user_id)
+            .join(Group, Group.id == GroupMember.group_id)
+            .where(
+                Group.slug == MUSIC_SLUG,
+                Group.has_directors.is_(True),
+                GroupMember.is_director.is_(True),
+            )
+        )
+    )
+
+
 def has_priority(
     profile: Profile, counts: dict[uuid.UUID, int], good: set[uuid.UUID]
 ) -> bool:
@@ -54,6 +71,7 @@ class Occupancy:
     priority: int  # titulars with priority
     general: int  # titulars without priority
     supporters: int
+    director: int = 0  # 1 when a music director holds the extra seat
 
     @property
     def titulars(self) -> int:
@@ -61,7 +79,7 @@ class Occupancy:
 
     @property
     def total(self) -> int:
-        return self.titulars + self.supporters
+        return self.titulars + self.supporters + self.director
 
     # How the 7 diamonds are filled: priority people take the reserved seats first
     @property
@@ -90,25 +108,35 @@ def signed_up_profiles(db: Session, rehearsal: Rehearsal) -> list[Profile]:
 
 
 def occupancy(
-    profiles: list[Profile], counts: dict[uuid.UUID, int], good: set[uuid.UUID]
+    profiles: list[Profile],
+    counts: dict[uuid.UUID, int],
+    good: set[uuid.UUID],
+    directors: set[uuid.UUID] = frozenset(),
 ) -> Occupancy:
-    priority = general = supporters = 0
+    priority = general = supporters = director = 0
     for profile in profiles:
-        if profile.member_type == "supporter":
+        if profile.id in directors and director < SEATS_DIRECTOR:
+            director += 1  # the first director signed up sits in the extra seat
+        elif profile.member_type == "supporter":
             supporters += 1
         elif has_priority(profile, counts, good):
             priority += 1
         else:
             general += 1
-    return Occupancy(priority, general, supporters)
+    return Occupancy(priority, general, supporters, director)
 
 
-def seat_state(person: Profile, occ: Occupancy, person_has_priority: bool) -> str:
+def seat_state(
+    person: Profile, occ: Occupancy, person_has_priority: bool, is_director: bool = False
+) -> str:
     """'open' | 'priority_only' | 'full' for someone who is not signed up yet.
 
+    * director: the extra director seat when it is free, otherwise the rules below
     * titular: needs a free titular seat; without priority, also one of the 3 general ones
     * supporter: needs the single supporter seat
     """
+    if is_director and occ.director < SEATS_DIRECTOR:
+        return "open"
     if person.member_type == "supporter":
         return "full" if occ.supporters >= SEATS_SUPPORTER else "open"
     if occ.titulars >= SEATS_TITULAR:

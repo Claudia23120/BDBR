@@ -99,7 +99,12 @@ def test_priority_members_take_the_reserved_seats_first(client, db, day):
     for person in priority:
         sign_up(client, day, person)
     seats = mine(client, day, priority[0])["seats"]
-    assert seats == {"reserved_filled": 3, "general_filled": 1, "supporter_filled": 0}
+    assert seats == {
+        "reserved_filled": 3,
+        "general_filled": 1,
+        "supporter_filled": 0,
+        "director_filled": 0,
+    }
 
 
 def test_a_full_day_blocks_a_member_without_priority_with_a_plain_full_state(client, db, day):
@@ -116,6 +121,43 @@ def test_the_single_supporter_seat_goes_to_whoever_comes_first(client, db, day):
     assert sign_up(client, day, first).status_code == 200
     blocked = sign_up(client, day, second)
     assert blocked.status_code == 409 and blocked.json()["detail"] == "rehearsal_full"
+
+
+def test_a_director_takes_the_extra_seat_even_when_the_titular_seats_are_full(
+    client, db, day, director
+):
+    for person in titulars(db, 6, "P"):
+        sign_up(client, day, person)
+    assert mine(client, day, director)["me"]["state"] == "open"
+    assert sign_up(client, day, director).status_code == 200
+    row = mine(client, day, director)
+    assert row["seats"]["director_filled"] == 1 and row["count"] == 7
+    assert row["seats"]["general_filled"] + row["seats"]["reserved_filled"] == 6
+
+
+def test_the_director_seat_is_single_so_a_second_director_uses_a_normal_seat(
+    client, db, day, director, music_group
+):
+    second = add_profile(db, "Direct2")
+    join(db, music_group, second, director=True)
+    for person in titulars(db, 6, "P"):
+        sign_up(client, day, person)
+    assert sign_up(client, day, director).status_code == 200
+    blocked = sign_up(client, day, second)
+    assert blocked.status_code == 409 and blocked.json()["detail"] == "rehearsal_full"
+
+
+def test_a_director_seat_is_freed_for_the_next_director_when_they_leave(
+    client, db, day, director, music_group
+):
+    second = add_profile(db, "Direct2")
+    join(db, music_group, second, director=True)
+    sign_up(client, day, director)
+    assert sign_up(client, day, second).status_code == 200  # a normal seat
+    assert mine(client, day, second)["seats"]["director_filled"] == 1
+    client.delete(f"/rehearsals/{day.id}/signup", headers=headers(director))
+    row = mine(client, day, second)
+    assert row["seats"]["director_filled"] == 1 and row["count"] == 1
 
 
 def test_supporters_and_titulars_do_not_compete_for_seats(client, db, day):

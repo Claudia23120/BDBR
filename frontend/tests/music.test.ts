@@ -11,7 +11,7 @@ const base = (over: Partial<Rehearsal> & { me?: Partial<Rehearsal['me']> } = {})
   is_past: false,
   validated: false,
   count: 0,
-  seats: { general_filled: 0, reserved_filled: 0, supporter_filled: 0 },
+  seats: { general_filled: 0, reserved_filled: 0, supporter_filled: 0, director_filled: 0 },
   attendees: [],
   ...over,
   me: { state: 'open', status: 'none', ...over.me },
@@ -53,7 +53,7 @@ describe('director view', () => {
   it('summarises a day', () => {
     expect(directorChip(base()).key).toBe('music.state.nobody')
     expect(directorChip(base({ count: 2 })).key).toBe('music.state.open')
-    const full = base({ count: 7, seats: { general_filled: 3, reserved_filled: 3, supporter_filled: 1 } })
+    const full = base({ count: 8, seats: { general_filled: 3, reserved_filled: 3, supporter_filled: 1, director_filled: 1 } })
     expect(directorChip(full).key).toBe('music.state.full')
     expect(directorChip(base({ is_past: true })).key).toBe('music.state.pending')
     expect(directorChip(base({ is_past: true, validated: true })).key).toBe('music.state.validated')

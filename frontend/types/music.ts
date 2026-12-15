@@ -9,7 +9,7 @@ export interface Rehearsal {
   is_past: boolean
   validated: boolean
   count: number
-  seats: { general_filled: number; reserved_filled: number; supporter_filled: number }
+  seats: { general_filled: number; reserved_filled: number; supporter_filled: number; director_filled: number }
   attendees: { id: string; first_name: string; last_name: string; member_type: 'titular' | 'supporter' }[]
   me: { state: SeatState; status: MyStatus }
 }

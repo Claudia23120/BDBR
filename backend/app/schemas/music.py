@@ -14,6 +14,7 @@ class Seats(BaseModel):
     general_filled: int
     reserved_filled: int
     supporter_filled: int
+    director_filled: int
 
 
 class RehearsalAttendee(BaseModel):

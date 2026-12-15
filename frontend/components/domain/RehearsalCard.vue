@@ -26,7 +26,7 @@ const { me } = useAuth()
     <div class="main">
       <h3>{{ t('music.rehearsal') }}</h3>
       <div class="meta">
-        <span>{{ time }}</span>
+        <span><span class="wd">{{ weekday }} · </span>{{ time }}</span>
         <span>{{ rehearsal.location || t('events.placeTbc') }}</span>
       </div>
       <p v-if="note" class="note-italic valnote">{{ t(note) }}</p>
@@ -135,6 +135,9 @@ const { me } = useAuth()
   font-size: 17px;
   color: var(--color-ink-soft);
 }
+.wd {
+  display: none;
+}
 .valnote {
   margin-top: 8px;
   font-size: 16px;
@@ -240,7 +243,11 @@ const { me } = useAuth()
     margin-top: 5px;
     font-size: 15px;
   }
+  .wd {
+    display: inline;
+  }
   .who {
+    margin-top: 10px;
     font-size: 15.5px;
   }
   .ft {
@@ -248,14 +255,26 @@ const { me } = useAuth()
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    margin-top: 12px;
+    margin-top: 10px;
   }
+  /* A flat bar across the whole card, like the prototype: no inset, no button border */
   .cta {
     flex-basis: 100%;
-    padding: 0 14px 14px;
+    padding: 0;
+    border-top: var(--border);
   }
   .cta :deep(.btn) {
     width: 100%;
+    min-height: 50px;
+    border: 0;
+  }
+  .cta :deep(.btn--ghost) {
+    background: var(--color-linen-dark);
+  }
+  .cta :deep(.btn:disabled) {
+    background: #e3cfb0;
+    color: var(--color-muted);
+    opacity: 0.6;
   }
 }
 </style>

@@ -1,6 +1,6 @@
 import type { Rehearsal } from '~/types/music'
 
-export const SEATS_TOTAL = 7
+export const SEATS_TOTAL = 8
 
 export type Tone = 'default' | 'ok' | 'muted' | 'alert'
 

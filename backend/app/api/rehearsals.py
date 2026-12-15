@@ -47,9 +47,13 @@ def _is_past(rehearsal: Rehearsal) -> bool:
     return rehearsal.rehearsal_date < clock.today()
 
 
-def _context(db: Session) -> tuple[dict, set]:
-    """Yearly attendance and "bon nivell" marks, loaded once per request."""
-    return music.attendance_counts(db, clock.today().year), music.good_level_ids(db)
+def _context(db: Session) -> tuple[dict, set, set]:
+    """Yearly attendance, "bon nivell" marks and directors, loaded once per request."""
+    return (
+        music.attendance_counts(db, clock.today().year),
+        music.good_level_ids(db),
+        music.director_ids(db),
+    )
 
 
 def _my_status(rehearsal: Rehearsal, signup: RehearsalSignup | None) -> str:
@@ -62,10 +66,10 @@ def _my_status(rehearsal: Rehearsal, signup: RehearsalSignup | None) -> str:
     return "attended" if signup.attended else "absent"
 
 
-def _out(db: Session, rehearsal: Rehearsal, me: Profile, ctx: tuple[dict, set]) -> RehearsalOut:
-    counts, good = ctx
+def _out(db: Session, rehearsal: Rehearsal, me: Profile, ctx: tuple[dict, set, set]) -> RehearsalOut:
+    counts, good, directors = ctx
     profiles = music.signed_up_profiles(db, rehearsal)
-    occ = music.occupancy(profiles, counts, good)
+    occ = music.occupancy(profiles, counts, good, directors)
     mine = db.get(RehearsalSignup, (rehearsal.id, me.id))
     signed = any(p.id == me.id for p in profiles)
 
@@ -74,7 +78,7 @@ def _out(db: Session, rehearsal: Rehearsal, me: Profile, ctx: tuple[dict, set]) 
     elif _is_past(rehearsal):
         state = "closed"
     else:
-        state = music.seat_state(me, occ, music.has_priority(me, counts, good))
+        state = music.seat_state(me, occ, music.has_priority(me, counts, good), me.id in directors)
 
     return RehearsalOut(
         id=rehearsal.id,
@@ -88,6 +92,7 @@ def _out(db: Session, rehearsal: Rehearsal, me: Profile, ctx: tuple[dict, set]) 
             general_filled=occ.general_filled,
             reserved_filled=occ.reserved_filled,
             supporter_filled=occ.supporter_filled,
+            director_filled=occ.director,
         ),
         attendees=[
             RehearsalAttendee(
@@ -108,9 +113,11 @@ def _sign_up(db: Session, rehearsal: Rehearsal, person: Profile) -> None:
     """Apply the seat rules for `person` and sign them up. The caller holds the row lock."""
     if db.get(RehearsalSignup, (rehearsal.id, person.id)) is not None:
         return  # already in: nothing to do
-    counts, good = _context(db)
-    occ = music.occupancy(music.signed_up_profiles(db, rehearsal), counts, good)
-    state = music.seat_state(person, occ, music.has_priority(person, counts, good))
+    counts, good, directors = _context(db)
+    occ = music.occupancy(music.signed_up_profiles(db, rehearsal), counts, good, directors)
+    state = music.seat_state(
+        person, occ, music.has_priority(person, counts, good), person.id in directors
+    )
     if state != "open":
         raise HTTPException(status.HTTP_409_CONFLICT, f"rehearsal_{state}")
     db.add(RehearsalSignup(rehearsal_id=rehearsal.id, user_id=person.id))
@@ -241,7 +248,7 @@ def director_remove(rehearsal_id: uuid.UUID, user_id: uuid.UUID, director: Music
 
 def _roll_call(db: Session, rehearsal: Rehearsal, director: Profile) -> RollCallOut:
     ctx = _context(db)
-    counts, good = ctx
+    counts, good, _directors = ctx
     rows = db.scalars(
         select(RehearsalSignup).where(RehearsalSignup.rehearsal_id == rehearsal.id)
     )

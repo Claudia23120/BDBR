@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Rehearsal } from '~/types/music'
 
-// The 7 seats of a day: 3 general, 3 reserved (outlined) and 1 supporter (round).
+// The 8 seats of a day: 3 general, 3 reserved (outlined), 1 supporter (round) and 1 director (square).
 const props = defineProps<{ seats: Rehearsal['seats']; count: number; past?: boolean }>()
 const { t } = useI18n()
 
@@ -9,7 +9,8 @@ const pips = computed(() =>
   Array.from({ length: SEATS_TOTAL }, (_, i) => {
     if (i < 3) return { on: i < props.seats.general_filled, kind: 'general' }
     if (i < 6) return { on: i - 3 < props.seats.reserved_filled, kind: 'reserved' }
-    return { on: props.seats.supporter_filled > 0, kind: 'supporter' }
+    if (i < 7) return { on: props.seats.supporter_filled > 0, kind: 'supporter' }
+    return { on: props.seats.director_filled > 0, kind: 'director' }
   }),
 )
 </script>
@@ -48,6 +49,9 @@ const pips = computed(() =>
 .pip--reserved {
   outline: 1px solid var(--color-crimson-accent);
   outline-offset: 3px;
+}
+.pip--director {
+  transform: none;
 }
 .pip--supporter {
   transform: none;
