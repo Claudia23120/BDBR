@@ -58,6 +58,14 @@ class ResendSender:
                     timeout=30,
                 )
                 response.raise_for_status()
+            except httpx.HTTPStatusError as exc:
+                # Resend explains itself in the body ("Domain not verified", ...)
+                logger.error(
+                    "Resend rejected a batch of %d (%d): %s",
+                    len(chunk),
+                    exc.response.status_code,
+                    exc.response.text[:300],
+                )
             except httpx.HTTPError as exc:
                 logger.error("Resend batch of %d failed: %s", len(chunk), exc)
 

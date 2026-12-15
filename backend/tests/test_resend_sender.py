@@ -75,3 +75,16 @@ def test_an_error_status_does_not_stop_later_batches(resend_env, monkeypatch):
     monkeypatch.setattr(email_module.httpx, "post", flaky_post)
     ResendSender().send(messages(150))
     assert attempts == [100, 50]
+
+
+def test_the_reason_resend_gives_is_logged(resend_env, monkeypatch, caplog):
+    body = '{"name":"validation_error","message":"The domain is not verified."}'
+
+    def rejecting_post(url, headers, json, timeout):
+        return httpx.Response(403, text=body, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(email_module.httpx, "post", rejecting_post)
+    with caplog.at_level("ERROR"):
+        ResendSender().send(messages(2))
+    assert "403" in caplog.text and "domain is not verified" in caplog.text
+    assert "re_test_key" not in caplog.text  # the key never reaches the logs
