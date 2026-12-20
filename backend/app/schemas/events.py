@@ -18,6 +18,17 @@ class PersonOut(BaseModel):
 
 class AttendeeOut(PersonOut):
     member_type: Literal["titular", "supporter"]
+    brings_car: bool = False
+    wants_spoken_dance: bool = False
+
+
+class AttendanceOptions(BaseModel):
+    """What a member ticks when signing up. Both default to off."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    brings_car: bool = False
+    wants_spoken_dance: bool = False
 
 
 class ScheduleItem(BaseModel):
@@ -65,6 +76,8 @@ class EventSummary(BaseModel):
     is_past: bool
     attendee_count: int
     me_attending: bool
+    me_brings_car: bool = False
+    me_wants_spoken_dance: bool = False
 
 
 class EventDetail(EventSummary):

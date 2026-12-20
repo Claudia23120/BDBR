@@ -43,12 +43,33 @@ async function run(request: () => Promise<EventDetail | void>) {
   }
 }
 
-const toggleAttendance = () =>
+// Sign-up options (bolos only): "Porto cotxe" and "Vull fer ball parlat"
+const brings = ref(false)
+const dances = ref(false)
+watch(
+  event,
+  (e) => {
+    brings.value = !!e?.me_brings_car
+    dances.value = !!e?.me_wants_spoken_dance
+  },
+  { immediate: true },
+)
+const sendAttendance = () =>
   run(() =>
     api<EventDetail>(`/events/${id.value}/attendance`, {
-      method: event.value?.me_attending ? 'DELETE' : 'PUT',
+      method: 'PUT',
+      body: { brings_car: brings.value, wants_spoken_dance: dances.value },
     }),
   )
+const toggleAttendance = () =>
+  event.value?.me_attending
+    ? run(() => api<EventDetail>(`/events/${id.value}/attendance`, { method: 'DELETE' }))
+    : sendAttendance()
+// Already signed up: changing an option saves it straight away
+const setOption = (option: 'brings' | 'dances', value: boolean) => {
+  ;(option === 'brings' ? brings : dances).value = value
+  if (event.value?.me_attending) sendAttendance()
+}
 const toggleCancelled = () =>
   run(() =>
     api<EventDetail>(`/events/${id.value}`, {
@@ -265,6 +286,22 @@ const buttonLabel = computed(() => {
                 }}
               </p>
               <div v-else class="gap-btn" />
+              <div v-if="!isMeeting" class="options">
+                <BaseToggle
+                  row
+                  :model-value="brings"
+                  :label="t('events.bringsCar')"
+                  :disabled="locked"
+                  @update:model-value="setOption('brings', $event)"
+                />
+                <BaseToggle
+                  row
+                  :model-value="dances"
+                  :label="t('events.wantsSpokenDance')"
+                  :disabled="locked"
+                  @update:model-value="setOption('dances', $event)"
+                />
+              </div>
               <BaseButton
                 :variant="event.me_attending ? 'ghost' : 'fire'"
                 block
@@ -286,6 +323,8 @@ const buttonLabel = computed(() => {
                     {{ a.first_name }} {{ a.last_name }}<template v-if="a.id === me?.id"> {{ t('events.you') }}</template>
                   </span>
                   <em>{{ t(`memberType.${a.member_type}`) }}</em>
+                  <span v-if="a.brings_car" class="opt" :title="t('events.bringsCar')">🚗</span>
+                  <span v-if="a.wants_spoken_dance" class="opt" :title="t('events.wantsSpokenDance')">💃</span>
                   <button
                     v-if="isAdmin"
                     class="rm"
@@ -535,6 +574,14 @@ const buttonLabel = computed(() => {
 }
 .gap-btn {
   height: 18px;
+}
+.options {
+  margin-bottom: 14px;
+  border-top: 1px solid var(--color-line);
+}
+.opt {
+  flex: none;
+  font-size: 16px;
 }
 .err {
   margin-top: 8px;
