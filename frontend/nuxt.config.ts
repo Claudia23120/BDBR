@@ -2,7 +2,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
   // Private intranet behind a login: a client-side app, no SSR needed.
   ssr: false,
-  modules: ['@nuxtjs/i18n'],
+  modules: ['@nuxtjs/i18n', '@nuxtjs/leaflet'],
   // Subfolders (ui/, domain/) group components without changing their names
   components: [{ path: '~/components', pathPrefix: false }],
   css: ['~/assets/css/tokens.css', '~/assets/css/base.css'],

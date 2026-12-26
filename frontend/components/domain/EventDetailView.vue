@@ -207,6 +207,10 @@ const buttonLabel = computed(() => {
               </ul>
             </div>
 
+            <div v-if="!isMeeting" class="blk">
+              <RouteSection :event-id="event.id" />
+            </div>
+
             <div v-if="event.files.length || isAdmin" class="blk">
               <div class="num">{{ t('files.label') }}</div>
               <template v-if="isAdmin">
