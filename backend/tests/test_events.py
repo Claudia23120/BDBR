@@ -231,3 +231,30 @@ def test_calendar_ics_only_includes_the_requested_range(client, member, db):
     ).text
     assert "SUMMARY:Febrer" in body and "SUMMARY:Gener" not in body
     assert body.startswith("BEGIN:VCALENDAR") and body.rstrip().endswith("END:VCALENDAR")
+
+
+def test_signup_options_are_stored_and_listed(client, member, db):
+    event = add_event(db)
+    h = headers(member)
+    plain = client.put(f"/events/{event.id}/attendance", headers=h).json()
+    assert plain["me_brings_car"] is False and plain["me_wants_spoken_dance"] is False
+
+    chosen = client.put(
+        f"/events/{event.id}/attendance",
+        headers=h,
+        json={"brings_car": True, "wants_spoken_dance": True},
+    ).json()
+    assert chosen["me_brings_car"] is True and chosen["me_wants_spoken_dance"] is True
+    (person,) = chosen["attendees"]
+    assert person["brings_car"] is True and person["wants_spoken_dance"] is True
+
+    # A bare PUT keeps the earlier choices; an explicit body overrides them
+    kept = client.put(f"/events/{event.id}/attendance", headers=h).json()
+    assert kept["me_brings_car"] is True
+    changed = client.put(
+        f"/events/{event.id}/attendance", headers=h, json={"brings_car": False}
+    ).json()
+    assert changed["me_brings_car"] is False and changed["me_wants_spoken_dance"] is False
+
+    row = client.get("/events", headers=h).json()[0]
+    assert row["me_brings_car"] is False
