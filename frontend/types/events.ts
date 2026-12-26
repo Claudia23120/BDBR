@@ -14,6 +14,8 @@ export interface EventSummary {
   is_past: boolean
   attendee_count: number
   me_attending: boolean
+  me_brings_car: boolean
+  me_wants_spoken_dance: boolean
 }
 
 export interface Person {
@@ -24,6 +26,8 @@ export interface Person {
 
 export interface Attendee extends Person {
   member_type: 'titular' | 'supporter'
+  brings_car: boolean
+  wants_spoken_dance: boolean
 }
 
 export interface EventFile {

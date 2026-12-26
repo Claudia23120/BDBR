@@ -13,6 +13,7 @@ from app.core.auth import AdminUser, CurrentUser
 from app.db import get_db
 from app.models import Event, EventAttendee, EventResponsible, EventScheduleItem, Profile
 from app.schemas.events import (
+    AttendanceOptions,
     AttendeeOut,
     EventCreate,
     EventDetail,
@@ -59,7 +60,7 @@ def _is_past(event: Event) -> bool:
 def _summaries(db: Session, events: list[Event], me_id: uuid.UUID) -> list[EventSummary]:
     ids = [e.id for e in events]
     counts: dict[uuid.UUID, int] = {}
-    mine: set[uuid.UUID] = set()
+    mine: dict[uuid.UUID, EventAttendee] = {}
     if ids:
         rows = db.execute(
             select(EventAttendee.event_id, func.count())
@@ -67,13 +68,14 @@ def _summaries(db: Session, events: list[Event], me_id: uuid.UUID) -> list[Event
             .group_by(EventAttendee.event_id)
         ).all()
         counts = {event_id: n for event_id, n in rows}
-        mine = set(
-            db.scalars(
-                select(EventAttendee.event_id).where(
+        mine = {
+            row.event_id: row
+            for row in db.scalars(
+                select(EventAttendee).where(
                     EventAttendee.event_id.in_(ids), EventAttendee.user_id == me_id
                 )
             )
-        )
+        }
     return [
         EventSummary(
             id=e.id,
@@ -88,6 +90,8 @@ def _summaries(db: Session, events: list[Event], me_id: uuid.UUID) -> list[Event
             is_past=_is_past(e),
             attendee_count=counts.get(e.id, 0),
             me_attending=e.id in mine,
+            me_brings_car=e.id in mine and mine[e.id].brings_car,
+            me_wants_spoken_dance=e.id in mine and mine[e.id].wants_spoken_dance,
         )
         for e in events
     ]
@@ -96,18 +100,28 @@ def _summaries(db: Session, events: list[Event], me_id: uuid.UUID) -> list[Event
 def _detail(db: Session, event: Event, me_id: uuid.UUID) -> EventDetail:
     summary = _summaries(db, [event], me_id)[0]
     attendees = db.execute(
-        select(Profile)
+        select(Profile, EventAttendee)
         .join(EventAttendee, EventAttendee.user_id == Profile.id)
         .where(EventAttendee.event_id == event.id)
         .order_by(EventAttendee.created_at, Profile.first_name)
-    ).scalars()
+    ).all()
     return EventDetail(
         **summary.model_dump(),
         meeting_point=event.meeting_point,
         agenda=[line.strip() for line in (event.agenda or "").splitlines() if line.strip()],
         responsibles=[PersonOut.model_validate(r.user) for r in event.responsibles],
         schedule=[ScheduleItem.model_validate(item) for item in event.schedule],
-        attendees=[AttendeeOut.model_validate(p) for p in attendees],
+        attendees=[
+            AttendeeOut(
+                id=p.id,
+                first_name=p.first_name,
+                last_name=p.last_name,
+                member_type=p.member_type,
+                brings_car=a.brings_car,
+                wants_spoken_dance=a.wants_spoken_dance,
+            )
+            for p, a in attendees
+        ],
         files=[
             FileOut(
                 id=f.id,
@@ -329,20 +343,39 @@ def delete_event(
 # --- attendance ------------------------------------------------------------------------------
 
 
-def _set_attendance(db: Session, event: Event, user_id: uuid.UUID, attending: bool) -> None:
+def _set_attendance(
+    db: Session,
+    event: Event,
+    user_id: uuid.UUID,
+    attending: bool,
+    options: AttendanceOptions | None = None,
+) -> None:
+    """Sign up or leave. Options only change when given, so a bare PUT keeps earlier choices."""
     existing = db.get(EventAttendee, (event.id, user_id))
     if attending and existing is None:
-        db.add(EventAttendee(event_id=event.id, user_id=user_id))
+        db.add(
+            EventAttendee(
+                event_id=event.id,
+                user_id=user_id,
+                brings_car=options.brings_car if options else False,
+                wants_spoken_dance=options.wants_spoken_dance if options else False,
+            )
+        )
+    elif attending and options is not None:
+        existing.brings_car = options.brings_car
+        existing.wants_spoken_dance = options.wants_spoken_dance
     elif not attending and existing is not None:
         db.delete(existing)
     db.commit()
 
 
 @router.put("/events/{event_id}/attendance", response_model=EventDetail)
-def join_event(event_id: uuid.UUID, user: CurrentUser, db: Db):
+def join_event(
+    event_id: uuid.UUID, user: CurrentUser, db: Db, options: AttendanceOptions | None = None
+):
     event = _get_event(db, event_id)
     _ensure_self_service_open(event)
-    _set_attendance(db, event, user.id, True)
+    _set_attendance(db, event, user.id, True, options)
     return _detail(db, event, user.id)
 
 
