@@ -10,6 +10,7 @@ from app.models.group import Group, GroupMember
 from app.models.profile import Profile
 from app.models.push import PushSubscription
 from app.models.rehearsal import MusicMemberFlag, Rehearsal, RehearsalSignup, ReminderLog
+from app.models.route import EventRoute, EventRoutePoint, GeoCache
 
 __all__ = [
     "Event",
@@ -17,7 +18,10 @@ __all__ = [
     "EventComment",
     "EventFile",
     "EventResponsible",
+    "EventRoute",
+    "EventRoutePoint",
     "EventScheduleItem",
+    "GeoCache",
     "Group",
     "GroupMember",
     "MusicMemberFlag",

@@ -49,10 +49,23 @@ class Settings(BaseSettings):
     resend_api_key: str = ""
     email_from: str = ""
 
+    # Route maps: OpenRouteService draws the walking route, Overpass (OpenStreetMap) finds
+    # the street crossings. Only the ORS key is a secret; the URLs allow a self-hosted instance.
+    ors_api_key: str = ""
+    ors_base_url: str = "https://api.openrouteservice.org"
+    overpass_url: str = "https://overpass-api.de/api/interpreter"
+    route_default_city: str = "Barcelona"
+    # How long street data and routes are kept before asking the services again
+    geo_cache_days: int = Field(default=30, ge=1)
+
     upload_max_size_mb: int = Field(default=25, ge=1)
     upload_allowed_extensions: str = (
         "pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,webp,gif,heic"
     )
+
+    @property
+    def ors_configured(self) -> bool:
+        return bool(self.ors_api_key)
 
     @property
     def on_vercel(self) -> bool:

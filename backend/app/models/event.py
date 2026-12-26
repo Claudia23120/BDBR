@@ -65,6 +65,9 @@ class Event(Base):
     comments: Mapped[list["EventComment"]] = relationship(
         cascade="all, delete-orphan", order_by="EventComment.created_at"
     )
+    route: Mapped["EventRoute | None"] = relationship(  # noqa: F821
+        cascade="all, delete-orphan", uselist=False
+    )
 
 
 class EventAttendee(Base):

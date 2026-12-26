@@ -191,3 +191,43 @@ def make_regular(db: Session, profile, *, good_level: bool = True, attended: int
     if good_level:
         db.merge(MusicMemberFlag(user_id=profile.id, good_level=True))
         db.commit()
+
+
+class FakeGeo:
+    """Stand-in for Overpass and OpenRouteService. Queries are answered by `overpass_answers`
+    (a function of the query text) and every call is counted, to check the cache."""
+
+    def __init__(self) -> None:
+        self.overpass_calls: list[str] = []
+        self.directions_calls: list[list[tuple[float, float]]] = []
+        self.overpass_answers = lambda query: {"elements": []}
+        self.error = None  # a GeoServiceError to raise on every call
+
+    def overpass(self, query: str) -> dict:
+        self.overpass_calls.append(query)
+        if self.error:
+            raise self.error
+        return self.overpass_answers(query)
+
+    def directions(self, points):
+        self.directions_calls.append(list(points))
+        if self.error:
+            raise self.error
+        # Straight lines between the points, 1 km per leg
+        return {
+            "coordinates": [[lng, lat] for lat, lng in points],
+            "distance_m": 1000.0 * (len(points) - 1),
+        }
+
+
+def way(name: str, lat: float = 41.40, lon: float = 2.17, **tags) -> dict:
+    """An Overpass way as returned by `out tags center`."""
+    return {
+        "type": "way",
+        "tags": {"name": name, "highway": "residential", **tags},
+        "center": {"lat": lat, "lon": lon},
+    }
+
+
+def node(lat: float, lon: float) -> dict:
+    return {"type": "node", "lat": lat, "lon": lon}

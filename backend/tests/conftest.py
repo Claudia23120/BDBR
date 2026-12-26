@@ -12,11 +12,13 @@ from app.db import Base, get_db
 from app.main import app
 from app.models import Profile
 from app.services.email import get_email_sender
+from app.services.geo_client import get_geo_client
 from app.services.push import get_push_sender
 from app.services.storage import get_optional_storage, get_storage
 from app.services.supabase_admin import get_supabase_admin
 from tests.helpers import (
     SIGNING_KEY,
+    FakeGeo,
     FakeMailbox,
     FakePush,
     FakeStorage,
@@ -46,6 +48,11 @@ def storage() -> FakeStorage:
 
 
 @pytest.fixture
+def geo() -> FakeGeo:
+    return FakeGeo()
+
+
+@pytest.fixture
 def mailbox() -> FakeMailbox:
     return FakeMailbox()
 
@@ -56,7 +63,7 @@ def pushbox() -> FakePush:
 
 
 @pytest.fixture
-def client(db, fake_auth, storage, mailbox, pushbox, monkeypatch) -> TestClient:
+def client(db, fake_auth, storage, mailbox, pushbox, geo, monkeypatch) -> TestClient:
     fake_jwks = SimpleNamespace(
         get_signing_key_from_jwt=lambda _token: SimpleNamespace(key=SIGNING_KEY.public_key())
     )
@@ -66,6 +73,7 @@ def client(db, fake_auth, storage, mailbox, pushbox, monkeypatch) -> TestClient:
     app.dependency_overrides[get_storage] = lambda: storage
     app.dependency_overrides[get_email_sender] = lambda: mailbox
     app.dependency_overrides[get_push_sender] = lambda: pushbox
+    app.dependency_overrides[get_geo_client] = lambda: geo
     app.dependency_overrides[get_optional_storage] = lambda: storage
     yield TestClient(app)
     app.dependency_overrides.clear()

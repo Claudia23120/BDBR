@@ -14,6 +14,7 @@ from app.api import (
     music,
     push,
     rehearsals,
+    routes,
     users,
 )
 from app.core.settings import get_settings
@@ -49,6 +50,7 @@ def create_app() -> FastAPI:
     app.include_router(music.router, prefix=prefix)
     app.include_router(internal.router, prefix=prefix)
     app.include_router(push.router, prefix=prefix)
+    app.include_router(routes.router, prefix=prefix)
     app.include_router(users.router, prefix=prefix)
     return app
 
